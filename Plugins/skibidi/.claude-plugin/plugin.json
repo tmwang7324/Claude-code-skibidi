@@ -1,0 +1,6 @@
+{
+  "name": "skibidi",
+  "version": "0.1.0",
+  "description": "build-flow (idea to explainer) and batch-implement (orchestrated Sonnet sub-agents, layer by layer), with implementer and code-reviewer agents",
+  "author": { "name": "Thomas Wang" }
+}

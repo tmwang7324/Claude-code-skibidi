@@ -1,0 +1,19 @@
+{
+  "name": "tmwang-tools",
+  "description": "Thomas Wang's Claude Code plugins",
+  "owner": { "name": "Thomas Wang" },
+  "plugins": [
+    {
+      "name": "skibidi",
+      "source": "./Plugins/skibidi",
+      "description": "build-flow and batch-implement skills with implementer and code-reviewer agents",
+      "version": "0.1.0"
+    },
+    {
+      "name": "hook-activity-monitor",
+      "source": "./Mods/hook-activity-monitor",
+      "description": "Hook counters, deletion reviews and project chat memory",
+      "version": "0.5.0"
+    }
+  ]
+}
