@@ -1,0 +1,4 @@
+{
+  "description": "Hook activity counters and deletion previews",
+  "modules": ["./register.js"]
+}

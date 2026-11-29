@@ -1,0 +1,13 @@
+{
+  "name": "personal-hook-monitor",
+  "description": "Personal Claude Code mods",
+  "owner": { "name": "Personal tools" },
+  "plugins": [
+    {
+      "name": "hook-activity-monitor",
+      "source": "./",
+      "description": "Hook counters, deletion reviews and project chat memory",
+      "version": "0.5.0"
+    }
+  ]
+}
