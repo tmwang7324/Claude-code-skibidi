@@ -3,7 +3,6 @@ import { summary, bar, checkTitle, checkDetail, target, clip } from './view.js'
 import { permissionText, filesToRead } from './steps.js'
 
 const READ_BYTES = 8192
-const RULE_LABEL = 60
 
 // The text of each script and Makefile a command names, so its own description can name the step.
 // A file that can't be read is left out: the step then reads "Run <script>".
@@ -15,10 +14,32 @@ async function sources($, command, cwd) {
   return files
 }
 
-// "Always allow" saves the rule Claude Code itself suggested, and says which.
-function ruleLabel(updates) {
-  const rules = updates.flatMap(u => u.rules.map(r => r.toolName + (r.ruleContent ? '(' + r.ruleContent + ')' : '')))
-  return clip('Always allow ' + rules.join(', '), RULE_LABEL)
+// The modes in which a command still 'ask' after the rules would reach a person.
+const ASKING_MODES = new Set(['default', 'acceptEdits'])
+
+// The permission question in plain words: what the command does, one sentence per step, and the full
+// command only on request. It is asked at tool.check, so Claude Code's own dialog is not raised unless
+// chosen. A dismissal or any failure returns the original 'ask' (the normal dialog), never an allow.
+async function askBash($, e, decision, deletions) {
+  try {
+    const description = descriptions.get(e.tool_use_id)
+    const input = { ...(description ? { description } : {}), ...e.input }
+    const cwd = await $.session.cwd()
+    const files = await sources($, input.command, cwd)
+    let full = false
+    for (;;) {
+      const choices = ['Allow once', ...(full ? [] : ['Show full command']), 'Use normal dialog', 'Deny']
+      const answer = await $.ui.ask(permissionText(input, { full, cwd, files, deletions }), { options: choices, header: 'Bash' })
+      if (answer === 'Allow once') return { decision: 'allow', reason: 'The user allowed this command.' }
+      if (answer === 'Show full command') { full = true; continue }
+      if (answer === 'Use normal dialog') return decision
+      if (answer === 'Deny') return { decision: 'deny', reason: 'The user denied this command.' }
+      // Text typed under "Other" is what the user wants instead.
+      return { decision: 'deny', reason: 'The user denied this command and said: ' + answer }
+    }
+  } catch {
+    return decision
+  }
 }
 
 const EMPTY = { Pre: null, Finish: null, checks: [] }
@@ -29,6 +50,9 @@ const KEEP_EVIDENCE = 15
 const FRAME_MS = 150
 const ORANGE = '#ff8c00'
 
+let mode
+// A running Bash call's description, by tool_use_id.
+const descriptions = new Map()
 let report = EMPTY
 let memories = []
 let queue = Promise.resolve()
@@ -118,6 +142,12 @@ function startBar($, turnId) {
   })
 }
 
+// Keeps the permission mode, which tool.check doesn't carry. A subagent's events don't change it.
+async function noteMode($, e, next) {
+  if (!e.agent_id) mode = e.permission_mode
+  return next(e)
+}
+
 export function register(on, options) {
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'hook-monitor', description: 'Show each hook check in detail, and saved memories' })
@@ -141,7 +171,11 @@ export function register(on, options) {
 
   // Observers only: every answer from beneath is returned untouched.
   on('tool.call', async ($, e, next) => {
+    // tool.check only promises a Bash call's command, so keep its description while the call (and its
+    // permission check) runs.
+    if (e.tool === 'Bash') descriptions.set(e.tool_use_id, e.description)
     const result = await next(e)
+    descriptions.delete(e.tool_use_id)
     if (e.tool !== 'AskUserQuestion') {
       const failed = Boolean(result?.isError || result?.deny)
       evidence.push({
@@ -236,52 +270,33 @@ export function register(on, options) {
     })
   })
 
+  on('classic.UserPromptSubmit', noteMode).catch(($, e, next) => next(e))
+  on('classic.PostToolUse', noteMode).catch(($, e, next) => next(e))
+
+  // Runs only on a command whose decision is 'ask'. One question at most: the plain-language one where it
+  // applies (a deletion's file list included), else the deletion preview's Continue/Cancel.
   on('tool.check', { tool: 'Bash' }, async ($, e, next) => {
     const decision = await next(e)
     const command = e.input?.command
-    if (options.deletionPreview === false || decision.decision !== 'ask' || typeof command !== 'string') return decision
+    if (decision.decision !== 'ask' || typeof command !== 'string') return decision
+    // Not in auto, plan or an unknown mode, and not for a $.tool.check query (no tool_use_id).
+    const plain = options.bashSummary !== false && Boolean(e.tool_use_id) && ASKING_MODES.has(mode)
+    const otherwise = () => (plain ? askBash($, e, decision, []) : decision)
     // preview.py only recognises these leading words, so nothing else depends on it.
-    if (!/^\s*(rm|unlink|rmdir|git\s+rm)\b/.test(command)) return decision
+    if (options.deletionPreview === false || !/^\s*(rm|unlink|rmdir|git\s+rm)\b/.test(command)) return otherwise()
     const out = await $.process.run(['/usr/bin/python3', $.plugin.root + '/bin/preview.py'], {
       stdin: JSON.stringify({ command, cwd: await $.session.cwd() }), timeoutMs: 3000,
     })
     if (out.exitCode !== 0) return { decision: 'deny', reason: 'Deletion preview failed. Please inspect the command.' }
     const preview = JSON.parse(out.stdout)
-    if (!preview.recognized) return decision
-    const text = ['Proposed deletions:', ...preview.files, ...preview.warnings.map(w => 'Warning: ' + w), 'Continue to the normal permission check?'].join('\n')
+    if (!preview.recognized) return otherwise()
+    const deletions = ['Proposed deletions:', ...preview.files, ...preview.warnings.map(w => 'Warning: ' + w)]
+    if (plain) return askBash($, e, decision, deletions)
+    const text = [...deletions, 'Continue to the normal permission check?'].join('\n')
     let answer
     try { answer = await $.ui.ask(text, ['Continue', 'Cancel']) } catch { answer = 'Cancel' }
     return answer === 'Continue' ? decision : { decision: 'deny', reason: 'Deletion cancelled by user.' }
   }).catch(() => ({ decision: 'deny', reason: 'Deletion review failed.' }))
-
-  // Bash permission question, in plain words: what the command does, one sentence per step, and the
-  // full command only on request. Runs only where Claude Code was about to show its own dialog, so
-  // rules, modes and the deletion preview above decide first. Anything that goes wrong, or a dismissed
-  // question, falls back to Claude Code's own dialog: never to an allow.
-  on('classic.PermissionRequest', async ($, e, next) => {
-    const input = e.tool_input ?? {}
-    if (options.bashSummary === false || e.tool_name !== 'Bash' || typeof input.command !== 'string') return next(e)
-    const cwd = e.cwd ?? await $.session.cwd()
-    const files = await sources($, input.command, cwd)
-    const updates = (e.permission_suggestions ?? []).filter(u => u.type === 'addRules' && u.behavior === 'allow')
-    const always = updates.length ? ruleLabel(updates) : null
-    let full = false
-    for (;;) {
-      const choices = ['Allow once', ...(always ? [always] : []), ...(full ? [] : ['Show full command']), 'Deny']
-      let answer
-      try {
-        answer = await $.ui.ask(permissionText(input, { full, cwd, files }), { options: choices, header: 'Bash' })
-      } catch {
-        return next(e)
-      }
-      if (answer === 'Allow once') return { decision: { behavior: 'allow' } }
-      if (always && answer === always) return { decision: { behavior: 'allow', updatedPermissions: updates } }
-      if (answer === 'Show full command') { full = true; continue }
-      if (answer === 'Deny') return { decision: { behavior: 'deny', message: 'The user denied this command.' } }
-      // Text typed under "Other" is what the user wants instead.
-      return { decision: { behavior: 'deny', message: 'The user denied this command and said: ' + answer } }
-    }
-  }).catch(($, e, next) => next(e))
 }
 
 function memoryLine(item) {

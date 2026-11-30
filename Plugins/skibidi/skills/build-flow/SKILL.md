@@ -101,6 +101,8 @@ Call the Skill tool with "implement", with the ticket as the work to build. It d
 
 **Pause:** confirm seams with the user (from `tdd`), only if the spec doesn't record them.
 
+Once the build is done and the tests pass, go straight on to Stage 5b in the same turn. **Don't ask** whether to start the review. Skip it only when the user has said to, and say so at Stage 6.
+
 ### Stage 5b: isolated code review
 
 Start **two `code-reviewer` sub-agents in parallel** (Agent tool, subagent type `skibidi:code-reviewer`), one with `axis: Standards` and one with `axis: Spec`. Each prompt contains only:

@@ -394,7 +394,12 @@ export function steps(command, { cwd, files = new Map() } = {}) {
 }
 
 /** The question for the permission dialog: what it does, then its steps; the command only on request. */
-export function permissionText(input, { full = false, cwd, files } = {}) {
+// GOAL(steer): each step sentence shows on its own line in the dialog, not squished into one paragraph.
+// WATCH(steer): this already joins with '\n', and you saw VS Code run it together. A blank line between lines is the thing to try; the docs say nothing about how a question's newlines are drawn, so check it in a real dialog.
+// WATCH(steer): the question must still end in '?' ($.ui.ask asks for that), so keep 'Allow this command?'.
+// STEP(steer) 1: add `deletions = []` to the destructured options in the signature below (lines like 'Proposed deletions:', files, warnings).
+
+export function permissionText(input, { full = false, cwd, files, deletions = [] } = {}) {
   const command = String(input?.command ?? '')
   const list = steps(command, { cwd, files })
   const description = typeof input?.description === 'string' ? input.description.trim() : ''
@@ -402,5 +407,8 @@ export function permissionText(input, { full = false, cwd, files } = {}) {
   const body = full
     ? ['Full command:', clip(command, MAX_FULL)]
     : description || list.length > 1 ? list.map((line, n) => (line.startsWith('+') ? '   ' + line : `${n + 1}. ${line}`)) : []
-  return ['Run: ' + lead, ...body, '', 'Allow this command?'].join('\n')
+  // STEP(steer) 2: in the return below, spread `...deletions` after `...body`.
+  // STEP(steer) 3: replace the '' element with nothing and join with '\n\n', so every line is its own paragraph.
+  // WATCH(steer): `body` holds the full command as ONE element, so its own inner newlines are not doubled and may still collapse.
+  return ['Run: ' + lead, ...body, ...deletions, 'Allow this command?'].join('\n\n')
 }

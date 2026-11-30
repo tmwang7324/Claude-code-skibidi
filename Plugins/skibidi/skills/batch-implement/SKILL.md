@@ -46,6 +46,8 @@ When they report:
 
 After merging, run the full test suite once with the command from `CODEBASE.md`.
 
+Once the suite passes, go straight on to Stage B3 in the same turn. **Don't ask** whether to start the review. Skip a layer's review only when the user has said to, and record that in `ORCHESTRATION.md`'s review log.
+
 ## Stage B3: review the layer
 
 Start **two `code-reviewer` sub-agents in parallel** (subagent type `skibidi:code-reviewer`), one with `axis: Standards` and one with `axis: Spec`. Each prompt contains only:

@@ -1,6 +1,6 @@
 {
   "name": "hook-activity-monitor",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Pre-write and Finish hook counters, deletion previews, plain-language Bash permission questions, and project memory saved to an Obsidian vault",
   "author": { "name": "Personal tools" },
   "engines": { "claude-code": ">=2.1.326" },

@@ -84,11 +84,22 @@ test('long lists are capped', () => {
 
 test('the question: description, numbered steps, never the full command', () => {
   const text = permissionText({ description: 'Dry-run the tick script', command: EXAMPLE }, { cwd: '/repo', files })
-  const lines = text.split('\n')
+  const lines = text.split('\n\n')
   expect(lines[0]).toBe('Run: Dry-run the tick script')
   expect(lines[1].startsWith('1. live_activity_tick.py: Move')).toBe(true)
   expect(text.includes('{"activity"')).toBe(false)
   expect(text.trim().endsWith('?')).toBe(true)
+})
+
+test('each step is on its own line, with a blank line between', () => {
+  const text = permissionText({ description: 'Look around', command: 'ls -la && git status' })
+  expect(text).toBe('Run: Look around\n\n1. ls: List files.\n\n2. git status: Show the working tree status.\n\nAllow this command?')
+})
+
+test('a deletion preview is listed in the question', () => {
+  const deletions = ['Proposed deletions:', 'a.txt', 'Warning: a folder']
+  const lines = permissionText({ description: 'Delete a file', command: 'rm a.txt' }, { deletions }).split('\n\n')
+  expect(lines.slice(-4)).toEqual([...deletions, 'Allow this command?'])
 })
 
 test('the full-command question shows the command itself', () => {
@@ -96,5 +107,5 @@ test('the full-command question shows the command itself', () => {
 })
 
 test('a single step that matches the description is not repeated', () => {
-  expect(permissionText({ command: 'ls -la' }).split('\n')).toEqual(['Run: ls: List files.', '', 'Allow this command?'])
+  expect(permissionText({ command: 'ls -la' }).split('\n\n')).toEqual(['Run: ls: List files.', 'Allow this command?'])
 })
