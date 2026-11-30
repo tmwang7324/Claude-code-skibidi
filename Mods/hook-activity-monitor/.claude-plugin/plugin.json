@@ -1,13 +1,14 @@
 {
   "name": "hook-activity-monitor",
-  "version": "0.5.0",
-  "description": "Pre-write and Finish hook counters, deletion previews, and project memory saved to an Obsidian vault",
+  "version": "0.6.0",
+  "description": "Pre-write and Finish hook counters, deletion previews, plain-language Bash permission questions, and project memory saved to an Obsidian vault",
   "author": { "name": "Personal tools" },
   "engines": { "claude-code": ">=2.1.326" },
   "userConfig": {
     "spinner": { "type": "boolean", "title": "Moving bar", "description": "Bounce an orange block beside the line while Claude is working", "default": true },
     "memory": { "type": "boolean", "title": "Save project memory", "description": "Save durable points from project chats into the vault", "default": true },
     "deletionPreview": { "type": "boolean", "title": "Deletion preview", "description": "Ask with a file list before an rm that already needs permission", "default": true },
+    "bashSummary": { "type": "boolean", "title": "Plain Bash permission questions", "description": "Ask about a Bash command with its description and one sentence per step; the full command behind Show full command", "default": true },
     "projectsDir": { "type": "string", "title": "Vault projects folder", "description": "Memories go in <folder>/<project>/Ideas/memory.md", "default": "~/Documents/Obsidian-Notes/Projects" },
     "projectAliases": { "type": "string", "title": "Project aliases", "description": "For names that differ, as repo=Vault Folder; repo2=Folder 2", "default": "" },
     "classifierModel": { "type": "string", "title": "Classifier model", "description": "Model that decides what is worth keeping", "default": "haiku" }

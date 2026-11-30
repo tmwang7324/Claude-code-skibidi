@@ -1,5 +1,25 @@
 import { remember, memoryLog, redact } from './memory.js'
 import { summary, bar, checkTitle, checkDetail, target, clip } from './view.js'
+import { permissionText, filesToRead } from './steps.js'
+
+const READ_BYTES = 8192
+const RULE_LABEL = 60
+
+// The text of each script and Makefile a command names, so its own description can name the step.
+// A file that can't be read is left out: the step then reads "Run <script>".
+async function sources($, command, cwd) {
+  const files = new Map()
+  await Promise.all(filesToRead(command, cwd).map(async path => {
+    try { files.set(path, await $.fs.read(path, { length: READ_BYTES })) } catch {}
+  }))
+  return files
+}
+
+// "Always allow" saves the rule Claude Code itself suggested, and says which.
+function ruleLabel(updates) {
+  const rules = updates.flatMap(u => u.rules.map(r => r.toolName + (r.ruleContent ? '(' + r.ruleContent + ')' : '')))
+  return clip('Always allow ' + rules.join(', '), RULE_LABEL)
+}
 
 const EMPTY = { Pre: null, Finish: null, checks: [] }
 // Bounds that keep every session's details well inside the store's 4 MiB.
@@ -233,6 +253,35 @@ export function register(on, options) {
     try { answer = await $.ui.ask(text, ['Continue', 'Cancel']) } catch { answer = 'Cancel' }
     return answer === 'Continue' ? decision : { decision: 'deny', reason: 'Deletion cancelled by user.' }
   }).catch(() => ({ decision: 'deny', reason: 'Deletion review failed.' }))
+
+  // Bash permission question, in plain words: what the command does, one sentence per step, and the
+  // full command only on request. Runs only where Claude Code was about to show its own dialog, so
+  // rules, modes and the deletion preview above decide first. Anything that goes wrong, or a dismissed
+  // question, falls back to Claude Code's own dialog: never to an allow.
+  on('classic.PermissionRequest', async ($, e, next) => {
+    const input = e.tool_input ?? {}
+    if (options.bashSummary === false || e.tool_name !== 'Bash' || typeof input.command !== 'string') return next(e)
+    const cwd = e.cwd ?? await $.session.cwd()
+    const files = await sources($, input.command, cwd)
+    const updates = (e.permission_suggestions ?? []).filter(u => u.type === 'addRules' && u.behavior === 'allow')
+    const always = updates.length ? ruleLabel(updates) : null
+    let full = false
+    for (;;) {
+      const choices = ['Allow once', ...(always ? [always] : []), ...(full ? [] : ['Show full command']), 'Deny']
+      let answer
+      try {
+        answer = await $.ui.ask(permissionText(input, { full, cwd, files }), { options: choices, header: 'Bash' })
+      } catch {
+        return next(e)
+      }
+      if (answer === 'Allow once') return { decision: { behavior: 'allow' } }
+      if (always && answer === always) return { decision: { behavior: 'allow', updatedPermissions: updates } }
+      if (answer === 'Show full command') { full = true; continue }
+      if (answer === 'Deny') return { decision: { behavior: 'deny', message: 'The user denied this command.' } }
+      // Text typed under "Other" is what the user wants instead.
+      return { decision: { behavior: 'deny', message: 'The user denied this command and said: ' + answer } }
+    }
+  }).catch(($, e, next) => next(e))
 }
 
 function memoryLine(item) {
