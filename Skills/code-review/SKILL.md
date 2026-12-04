@@ -62,13 +62,13 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 - The full diff command and commit list.
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
+- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Give each finding a Location with exact line numbers (`path:start-end`), read from the file at `HEAD`. Under 400 words."
 
 **Spec sub-agent prompt** should include:
 
 - The diff command and commit list.
 - The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
+- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Give each finding a Location with exact line numbers (`path:start-end`), read from the file at `HEAD`. Under 400 words."
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
@@ -87,6 +87,7 @@ It is self-contained, so someone who never saw the chat can act on it:
 - the fixed point, commits and spec reviewed
 - both reports and the one-line summary
 - the status of each finding (open, fixed with its commit, or left with the reason), updated whenever that changes
+- every **Location** bullet gives line numbers as well as the file (`path:line` or `path:start-end`, for each file named). Never a bare file, a function name alone or `~`. Say which commit the numbers are from; if a sub-agent left them out, read the file at that commit and add them
 - **Other issues found in the run:** everything else that went wrong, looked wrong or stayed unchecked, such as failing or skipped tests, tool or setup problems, work outside a ticket's files, stale docs and unverified assumptions. Write "None" if there were none.
 
 Redact secrets, names and personal text that a report quotes. Don't commit the file unless the user asks. Give the user its path.
