@@ -19,7 +19,7 @@ In Claude Code:
 
 To pull later changes: `/plugin marketplace update tmwang-tools`.
 
-**Also needed:** `skibidi` calls Matt Pocock's skills (`grilling`, `domain-modeling`, `to-spec`, `to-tickets`, `implement`, `tdd`, `code-review`, `prototype`) and `explain-code`. Those aren't bundled here and must be installed separately.
+**Also needed:** `skibidi` calls Matt Pocock's skills (`grilling`, `domain-modeling`, `to-spec`, `to-tickets`, `implement`, `tdd`, `code-review`, `prototype`) and `explain-code`. Those aren't part of the plugin; copies are in `Skills/` (see `Skills/README.md`).
 
 If an older standalone copy exists at `~/.claude/skills/build-flow`, remove it so `/build-flow` and `/skibidi:build-flow` don't both show up.
 
@@ -28,4 +28,5 @@ If an older standalone copy exists at `~/.claude/skills/build-flow`, remove it s
 - `.claude-plugin/marketplace.json`: the marketplace catalog
 - `Plugins/skibidi/`: skills (`skills/`), agents (`agents/`), manifest (`.claude-plugin/plugin.json`)
 - `Mods/hook-activity-monitor/`: the mod plugin
+- `Skills/`: a copy of my user skills from `~/.claude/skills`, not part of any plugin
 - `docs/adr/`, `CONTEXT.md`: decisions and glossary for the build workflow
