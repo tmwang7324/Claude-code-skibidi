@@ -116,6 +116,8 @@ The diff must be committable for review: if the work isn't committed yet, make a
 
 Keep both reports verbatim (including the one-line summary) for Stage 6, along with which findings were fixed and which were left.
 
+**Review report file:** before pausing, write `code review/YYYY-MM-DD-<short-slug>.md` as the **Review report** section of the `batch-implement` skill describes, including **Other issues found in the run**. Update it after the user's choices and the fixes, and give the user its path. Don't commit it unless the user asks.
+
 **Pause:** show the user both reports unchanged, without merging or reranking. Ask which findings to fix. For each finding left, record a one-line reason. If the user tags it `rule`, add it to the standards file. Fix only the chosen findings, re-run the relevant tests, and run the full test suite once.
 
 ### Stage 5c: commit

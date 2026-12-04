@@ -21,6 +21,18 @@ At the start of each stage, tell the user in one line which stage this is (for e
 - **`.scratch/<feature>/ORCHESTRATION.md`**: the ticket graph, layers, owned files, the batch's start SHA, progress, and the review log (template at the end). It lets a new session resume a batch. The tracker stays the source of truth for whether a ticket is done.
 - **Standards file**: the file `code-review`'s Standards axis reads (default `docs/agents/standards.md`). Rules promoted from review choices go here.
 
+## Review report
+
+Every review produces a Markdown file at the repo root, `code review/YYYY-MM-DD-<short-slug>.md`, one per run. You write it, because reviewers are read-only. Create it as soon as the reports are back, before pausing for choices, and update it after every choice, fix and later layer.
+
+It is self-contained, so someone who never saw the chat can act on it:
+- where things stand: what was built, test results, commits, what is waiting on the user
+- for each layer, the range reviewed and both reports, with the status of each finding (open, fixed with its commit, or left with the reason)
+- every **Location** bullet gives line numbers as well as the file (`path:line` or `path:start-end`, for each file named), including in your own summaries of findings and in the other issues. Never a bare file, a function name alone or `~`. Say which commit the numbers are from; if a reviewer left them out, read the file at that commit and add them
+- **Other issues found in the run:** everything else that went wrong, looked wrong or stayed unchecked, from you or any sub-agent: blocked or retried tickets, failing or skipped tests, tool or setup problems, work outside owned files, stale docs, skipped reviews and unverified assumptions. Add each as it happens. Write "None" if there were none.
+
+Redact secrets, names and personal text that a report quotes. Don't commit the file unless the user asks.
+
 ## Stage B1: start
 
 1. Read `CODEBASE.md` and the spec. If `CODEBASE.md` is missing, stop and suggest `/build-flow` (its Stage 0 seeds it), or seed it now from one quick scan if the user prefers.
@@ -55,13 +67,13 @@ Start **two `code-reviewer` sub-agents in parallel** (subagent type `skibidi:cod
 - the `CODEBASE.md` sections for the touched modules, and for Standards the standards file
 - the instruction: "Call the Skill tool with `code-review` and run only the `<axis>` axis against this fixed point and this spec. Report as your agent definition says. Do not edit any files."
 
-Then:
+Then write or update the **Review report** file, and:
 - **Spec findings: fix them automatically.** Start one `implementer` sub-agent with the findings (their location, why and fix). It may only change files that this layer's tickets own, and the full test suite must pass afterwards. Any finding that needs another file, or whose fix breaks the suite, goes to the user instead.
 - **Standards findings: pause.** Show the user the Standards report unchanged, without merging or reranking. For each finding the user chooses **fix** or **leave** with a one-line reason, and may tag a "leave" as **`rule`**. Start one `implementer` sub-agent to make the chosen fixes, then run the full suite.
 
 Record every choice in `ORCHESTRATION.md`'s **Review log** for the layer: finding ID, fix or leave, reason, and `rule` if tagged. Add each `rule` to the standards file in the user's words, so later Standards reviews stop flagging it.
 
-Keep both reports verbatim for the explainer at the end.
+Keep both reports verbatim, in the review report file, for the explainer at the end. Update the file's finding statuses before going on.
 
 ## Stage B4: curate
 
@@ -73,7 +85,8 @@ Mark the layer's tickets done on the tracker, and update `ORCHESTRATION.md`.
 
 Repeat B2 to B4 for each layer. When every layer is done:
 - Set `Status: done` in `ORCHESTRATION.md`.
-- Tell the user, in a few lines, what was built, the tickets closed, and the review choices made.
+- Bring the review report file up to date.
+- Tell the user, in a few lines, what was built, the tickets closed, the review choices made, and the report's path.
 - **Called from `/build-flow run`:** return there. It runs Stage 6, the explainer, with the batch's start SHA, every review report and the review log.
 - **Called directly:** offer to run `explain-code` once on the range from the start SHA to `HEAD`, as a local HTML file (never an artifact), passing it every review report and the review log.
 

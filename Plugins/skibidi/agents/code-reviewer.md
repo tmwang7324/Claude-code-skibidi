@@ -36,11 +36,13 @@ Start with `code-review`'s own `## Standards` or `## Spec` section and its one-l
 - ID: <S1, S2… for Standards | P1, P2… for Spec>
   Axis: Standards | Spec
   Severity: must-fix | should-fix | nit
-  Location: <file:line>
+  Location: <path:line or path:start-end, with line numbers for every file named>
   What: <what is wrong>
   Why: <spec user story/decision number, or the standard broken>
   Fix: <a concrete suggested change>
 ```
+
+**Line numbers are required in every Location.** Give the repo-relative path with the exact line or range at `HEAD`, for each place: `src/a.py:12-18, src/b.py:40`. A bare file, a function name alone or an approximate `~30` is not enough. Take the numbers from the file itself (`Read`, or `git show HEAD:<path>`), not from diff hunk headers.
 
 End with:
 
