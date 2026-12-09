@@ -1,13 +1,13 @@
 ---
 name: build-flow
-description: "Run the whole idea-to-explainer flow in order: setup check, grill, spikes, spec, tickets, then build. Small work: /build-flow implement <ticket> builds one ticket with TDD, an isolated code review and a commit. Large work: /build-flow run <feature> hands the build to the batch-implement skill (Sonnet sub-agents, layer by layer, one code review per layer). One local explain-code HTML page at the end. Each stage calls the existing skill. Invoke as /build-flow to plan."
+description: "Run the whole idea-to-explainer flow in order: setup check, grill, spikes, spec, tickets, then build. Small work: /build-flow implement <ticket> builds one ticket with TDD, an isolated code review and a commit. Large work: /build-flow run <feature> hands the build to the batch-implement skill (Sonnet sub-agents, layer by layer, a Claude + Codex review per layer reconciled by a council); with Tests by: codex, Codex writes the contract and failing tests first. One local explain-code HTML page at the end. Each stage calls the existing skill. Invoke as /build-flow to plan."
 argument-hint: "[implement <ticket> | run <feature>]"
 disable-model-invocation: false
 ---
 
 # Build Flow
 
-**Names:** this skill ships in the `skibidi` plugin, so the commands are `/skibidi:build-flow` and `/skibidi:batch-implement`, and the agents are `skibidi:implementer` and `skibidi:code-reviewer`. This file writes them short (`/build-flow`, `implementer`).
+**Names:** this skill ships in the `skibidi` plugin, so the commands are `/skibidi:build-flow` and `/skibidi:batch-implement`, and the agents are `skibidi:implementer`, `skibidi:code-reviewer` and `skibidi:review-council`, and the Codex handoff is `skibidi:codex-tests`. This file writes them short (`/build-flow`, `implementer`).
 
 One command for the main flow in `ask-matt`: idea, then spec, then tickets, then build each ticket test-first, review it, commit it, and explain it.
 
@@ -17,7 +17,7 @@ This skill is an **orchestrator**. Every stage calls an existing skill with the 
 
 - **`/build-flow`** (optionally followed by the idea): planning, stages 0 to 4, in one unbroken context window.
 - **`/build-flow implement <ticket>`**: building one ticket, stages 5 and 6, in a **fresh** context (run `/clear` first). Use it for a spec with **1–2 tickets**. The ticket is a `.scratch/<feature>/issues/NN-*.md` path or an issue reference on the configured tracker.
-- **`/build-flow run <feature>`**: building many tickets, in a **fresh** context. It calls the `batch-implement` skill, then Stage 6. Use it for a spec with **3 or more tickets**.
+- **`/build-flow run <feature>`**: building many tickets, in a **fresh** context on **Opus**. It calls the `batch-implement` skill (which first calls `codex-tests` when `Tests by: codex`), then Stage 6. Use it for a spec with **3 or more tickets**.
 
 Read which one was used from the arguments. If unsure, ask.
 
@@ -78,13 +78,14 @@ Call the Skill tool with "to-tickets".
 - **Contract:** the exact signature or protocol it must satisfy or use
 - **Seams:** the ones confirmed in Stage 3 that apply to it
 - **Done when:** the acceptance criteria written as test names, plus the test command from `CODEBASE.md`
+- **Tests:** the test files for those names. They are separate from **Owns**, because with `Tests by: codex` Codex writes them and the implementer may not change them.
 
-**Override, orchestration file:** when the breakdown has 3 or more tickets, also write `.scratch/<feature>/ORCHESTRATION.md` from the template in the `batch-implement` skill. Group the tickets into **layers**: a layer is every ticket whose blockers are all in earlier layers.
+**Override, orchestration file:** when the breakdown has 3 or more tickets, also write `.scratch/<feature>/ORCHESTRATION.md` from the template in the `batch-implement` skill. Set `Tests by: codex` unless the user says otherwise or the repo isn't connected to Codex cloud: Codex then writes the contract tickets and every ticket's failing tests in one PR before any implementer starts (see the `codex-tests` skill). With `Tests by: codex`, put the contract tickets alone in layer 1, since Codex builds them. Group the tickets into **layers**: a layer is every ticket whose blockers are all in earlier layers.
 
 **Pause:** iterate on the breakdown until the user approves it, then publish.
 
 **Then stop.** Tell the user the planning half is done and list the tickets in the order they unblock (frontier first). Give the next command:
-- 3 or more tickets: `/clear` then `/build-flow run <feature>`
+- 3 or more tickets: `/clear`, switch to Opus, then `/build-flow run <feature>`. With `Tests by: codex`, this first opens the tests PR for Codex.
 - 1–2 tickets: `/clear` then `/build-flow implement <ticket>`
 
 Don't start implementing in this context.
@@ -104,6 +105,8 @@ Call the Skill tool with "implement", with the ticket as the work to build. It d
 Once the build is done and the tests pass, go straight on to Stage 5b in the same turn. **Don't ask** whether to start the review. Skip it only when the user has said to, and say so at Stage 6.
 
 ### Stage 5b: isolated code review
+
+This mode keeps the two Claude reviewers only. Codex's tests-first handoff and adversarial review, and the review council, run in `/build-flow run`, where there is a PR to hang them on.
 
 Start **two `code-reviewer` sub-agents in parallel** (Agent tool, subagent type `skibidi:code-reviewer`), one with `axis: Standards` and one with `axis: Spec`. Each prompt contains only:
 - the repo path, the fixed point SHA from 5a, and the ticket path or issue reference (the spec source),
@@ -130,7 +133,7 @@ To build a spec with 3 or more tickets, use `/build-flow run <feature>` instead 
 
 ## Building many tickets: `/build-flow run <feature>`
 
-Call the Skill tool with "skibidi:batch-implement" for `<feature>`. It runs the orchestrated build layer by layer (Sonnet `implementer` sub-agents, one `code-reviewer` pair per layer, curating `CODEBASE.md`) and records every review report and review-log choice in `ORCHESTRATION.md`. When it reports that every layer is done, go to Stage 6.
+Call the Skill tool with "skibidi:batch-implement" for `<feature>`. With `Tests by: codex` it first runs `codex-tests` (Codex writes the contract and failing tests in a PR, Claude reviews it). Then it runs the orchestrated build layer by layer (Sonnet `implementer` sub-agents; per layer a `code-reviewer` pair plus Codex's adversarial review on the batch PR, reconciled by `review-council`; curating `CODEBASE.md`) and records every review report and review-log choice in `ORCHESTRATION.md`. When it reports that every layer is done, go to Stage 6.
 
 ## Stage 6: explain (once, after everything is built)
 
@@ -142,7 +145,7 @@ If an `explain-code` skill is available, call the Skill tool with "explain-code"
 
 **Local HTML only, never an artifact.** Save the page as `code explanation/YYYY-MM-DD-<short-slug>.html` at the repo root, the way `explain-code` describes (the existing pages in that folder are the model). Do not publish it with an artifact tool, even if one is available, and don't commit it unless the user asks. Tell the user the file path. Publishing would also auto-arm a comment watch on the artifact, which hangs sessions, so no stage of this flow publishes an artifact or calls the artifacts `watch` tool.
 
-Pass the explainer every code review report from this build (Stage 5b, or every layer's review in `batch-implement`) and the review log, so it can add a **Code review** section (see `explain-code`). Tell it which findings were fixed, which were left, and why. Reports often quote the text they flag, so the explainer must redact any personal text, names or secrets that a report quotes before putting it on the page.
+Pass the explainer every code review report from this build (Stage 5b, or every layer's three reviews and council table in `batch-implement`, plus the tests PR review) and the review log, so it can add a **Code review** section (see `explain-code`). Tell it which findings were fixed, which were left, and why. Reports often quote the text they flag, so the explainer must redact any personal text, names or secrets that a report quotes before putting it on the page.
 
 Then end: name the next frontier ticket and its command, or say the feature's tickets are all done.
 

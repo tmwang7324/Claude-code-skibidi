@@ -12,4 +12,8 @@
 - **ORCHESTRATION.md**: one per spec, in `.scratch/<feature>/`. It holds the graph, layers, SHAs and review log.
 - **Review log**: the record of each Standards finding's fix-or-leave choice and its reason.
 - **Rule**: a "leave" choice the user tags as standing. It's added to the standards file so reviews stop flagging it.
-- **Axis**: one half of a code review: Standards (quality, security, practice) or Spec (does it do what the spec says).
+- **Axis**: one part of a Claude code review: Standards (quality, security, practice), Spec (does it do what the spec says), or Tests (do Codex's tests match the spec and fail for the right reason).
+- **Tests by**: who writes a feature's tests, set in `ORCHESTRATION.md`: `codex` (Codex writes the contract and failing tests first, in the tests PR) or `claude` (each implementer writes its own).
+- **Tests PR**: the PR where Codex builds the contract tickets and writes every ticket's failing tests from the brief in `.scratch/<feature>/CODEX-TESTS.md`.
+- **Batch PR**: the draft PR for a batch's branch. Codex's adversarial review runs on it, once per layer.
+- **Council**: the `review-council` agent that turns a layer's three reviews into one verdict per finding: fix, leave, reject or ask.

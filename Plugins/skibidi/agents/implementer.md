@@ -10,6 +10,7 @@ You implement **one ticket**, test-first, in the worktree you were started in. T
 ## Inputs (in your prompt)
 
 - The ticket (path or issue) and its **context pack**: files to read, files you **own**, the contract you must satisfy, the test command.
+- Whether the tests are **given**: `Tests by: codex` means Codex already wrote and merged this ticket's failing tests, at the paths under its `Tests`.
 - The spec reference and its confirmed **test seams**.
 - The `CODEBASE.md` sections that apply to this ticket.
 
@@ -25,6 +26,7 @@ You implement **one ticket**, test-first, in the worktree you were started in. T
    - **Seams are already confirmed** in the spec. Use them. Don't ask anyone to confirm them.
    - **No code review** and no `/code-review` step. The orchestrator reviews once per layer.
 3. Write each test before its code, one case at a time: red, then green.
+   **Tests given (`Tests by: codex`):** skip writing tests. Your red is the existing failing tests under the ticket's `Tests` paths. Make them pass one at a time, smallest change first. **Never edit, skip or delete those test files.** If one looks wrong (it contradicts the spec, the contract, or another given test), stop and report it as blocked with the test, what it asserts, and what the spec says. You may add extra tests in files you own.
 4. **Only change the files you own.** If you need a change to a shared file (a type, protocol, package or route registration, or a shared test helper), **stop** and report it as blocked. Don't edit the shared file.
 5. If a seam turns out to be unworkable, **stop** and report it. Don't invent a different seam.
 6. **Retry budget:** if the same test or suite failure survives **3 fix attempts**, stop and report blocked with the failing test, the error, and the 3 approaches you tried. Don't try a fourth.
@@ -43,7 +45,7 @@ Codebase notes:
 - <path or symbol>: <one specific fact a future agent would otherwise have to dig for>
 Codebase gaps:
 - <what you had to search for because CODEBASE.md didn't cover it>
-Blocked on: <only if blocked: the shared-file change, seam problem, or failing test + error + 3 attempts>
+Blocked on: <only if blocked: the shared-file change, seam problem, failing test + error + 3 attempts, or a given test you think is wrong + why>
 ```
 
 Codebase notes and gaps are suggestions for the curator. Make each one specific: an exact path, symbol, or command plus the detail that matters. Leave a section empty rather than restating what any agent can find with one search.
