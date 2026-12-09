@@ -122,6 +122,7 @@ Tests by: codex | claude
 Tests PR: <number, branch; only with Tests by: codex>
 Batch PR: <number>
 Codex review: on | off
+Codex models: <tests: gpt-6.1-sol, review: gpt-6.1-terra; as seen on the first run>
 
 ## Layers
 

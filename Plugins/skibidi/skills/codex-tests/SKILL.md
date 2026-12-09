@@ -16,6 +16,7 @@ Codex writes the tests and the contract; Claude checks them and then builds the 
 ## Needs (check once, in Stage T0)
 
 - The repo is connected to Codex cloud, with code review turned on for it in [Codex settings](https://chatgpt.com/settings/code-review). Only Thomas can do this. If a `@codex` comment gets no 👀 reaction within 5 minutes, say this is the likely cause and give that link.
+- **Models.** A `@codex` comment can't name a model; Codex cloud uses the one picked in Thomas's Codex settings. His choice: **GPT-6.1 Sol** (`gpt-6.1-sol`) for cloud tasks (writing the tests) and **GPT-6.1 Terra** (`gpt-6.1-terra`) for GitHub code review. On the first run, check the model shown on the Codex task and the review, and record it in `ORCHESTRATION.md` under `Codex models:`. If it isn't the chosen one, tell Thomas to change it in Codex settings; don't work around it.
 - `AGENTS.md` at the repo root holds the sections from `agents-md-template.md` (next to this file). Codex reads `AGENTS.md`, so this is where it learns the repo's test command and the adversarial review rules.
 - `.scratch/<feature>/ORCHESTRATION.md` exists with `Tests by: codex`, and every ticket has its context pack (Read first, Owns, Tests, Contract, Seams, Done when).
 
