@@ -1,6 +1,6 @@
 {
   "name": "skibidi",
-  "version": "0.1.2",
-  "description": "build-flow (idea to explainer) and batch-implement (orchestrated Sonnet sub-agents, layer by layer), with implementer and code-reviewer agents",
+  "version": "0.2.0",
+  "description": "build-flow (idea to explainer), batch-implement (orchestrated Sonnet sub-agents, layer by layer, Claude + Codex reviews reconciled by a council) and codex-tests (Codex writes the contract and failing tests first), with implementer, code-reviewer and review-council agents",
   "author": { "name": "Thomas Wang" }
 }

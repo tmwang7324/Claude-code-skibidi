@@ -4,7 +4,7 @@ Personal Claude Code plugins, published as the `tmwang-tools` marketplace.
 
 | Plugin | What it adds |
 |---|---|
-| `skibidi` | `/skibidi:build-flow` (idea → grill → spec → tickets → build → explain) and `/skibidi:batch-implement` (orchestrated Sonnet sub-agents, layer by layer, one Standards + Spec review per layer), plus the `implementer` and `code-reviewer` agents |
+| `skibidi` | `/skibidi:build-flow` (idea → grill → spec → tickets → build → explain), `/skibidi:batch-implement` (orchestrated Sonnet sub-agents, layer by layer; per layer Claude Standards + Spec reviews and a Codex adversarial review, settled by a council) and `/skibidi:codex-tests` (Codex writes the contract and failing tests first), plus the `implementer`, `code-reviewer` and `review-council` agents |
 | `hook-activity-monitor` | Hook counters, deletion previews, and project memory saved to the vault |
 
 ## Install on a new machine
@@ -20,6 +20,8 @@ In Claude Code:
 To pull later changes: `/plugin marketplace update tmwang-tools`.
 
 **Also needed:** `skibidi` calls Matt Pocock's skills (`grilling`, `domain-modeling`, `to-spec`, `to-tickets`, `implement`, `tdd`, `code-review`, `prototype`) and `explain-code`. Those aren't part of the plugin; copies are in `Skills/` (see `Skills/README.md`).
+
+**Codex (optional):** the tests-first handoff and the adversarial review use your local `codex` CLI (your ChatGPT plan), not the codex plugin, so Claude can run in a cloud session while Codex runs on your computer. Start `Plugins/skibidi/scripts/codex-watch.sh <owner>/<repo>` there (needs `gh`, `codex`, `git`, `jq`, logged in). Claude labels a PR `codex:tests` or `codex:review`, the script runs Codex (default models `gpt-6.1-sol` for tests, `gpt-6.1-terra` for review; override with `CODEX_TESTS_MODEL` / `CODEX_REVIEW_MODEL`) and reports on the PR. Without the script, set `Tests by: claude` and `Codex review: off` in `ORCHESTRATION.md`.
 
 If an older standalone copy exists at `~/.claude/skills/build-flow`, remove it so `/build-flow` and `/skibidi:build-flow` don't both show up.
 
