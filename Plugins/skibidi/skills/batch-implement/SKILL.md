@@ -43,7 +43,7 @@ Redact secrets, names and personal text that a report quotes. Don't commit the f
 3. **Tests by.** Read `Tests by:` in `ORCHESTRATION.md` (missing means `claude`).
    - `codex`: if the tests PR isn't merged yet, call the Skill tool with `skibidi:codex-tests` for this feature and continue only once it hands back. The contract tickets are then already built, so mark them done and start at the first layer after them.
    - `claude`: implementers write their own tests, as before.
-4. **Batch PR.** Push the batch branch and open a **draft PR** for it (or reuse the one under `Batch PR:`), and record its number under `Batch PR:`. Codex's adversarial review runs on this PR. If the repo isn't connected to Codex, record `Codex review: off` and skip the Codex parts of B3.
+4. **Batch PR.** Push the batch branch and open a **draft PR** for it (or reuse the one under `Batch PR:`), and record its number under `Batch PR:`. Codex's adversarial review runs on this PR. If the watcher isn't running for this repo, record `Codex review: off` and skip the Codex parts of B3.
 5. Show the user the layers in one short list and start.
 
 ## Stage B2: implement a layer
@@ -59,7 +59,7 @@ For every ticket in the layer, start one **`implementer` sub-agent** (Agent tool
 When they report:
 - **Done:** merge each worktree's branch into the batch's branch **in ticket order**. Because the tickets own separate files, the merges are clean. If one isn't, stop and show the user.
 - **Blocked on a shared file:** make the change once yourself, or start one implementer for a small contract-fix ticket. Then restart the blocked ticket.
-- **Blocked on a given test** (`Tests by: codex`): don't change the test. Show the user the report; the test goes back to Codex (a `@codex` comment on the batch PR naming the test and the spec point) or the user changes the spec.
+- **Blocked on a given test** (`Tests by: codex`): don't change the test. Show the user the report; the test goes back to Codex (a `## Round <n> fixes` entry in `CODEX-TESTS.md` naming the test and the spec point, then a `codex:tests` label on the tests PR) or the user changes the spec.
 - **Blocked on a seam, or after 3 failed attempts:** show the user the report and ask whether to retry with more context, change the ticket, or skip it.
 
 After merging, run the full test suite once with the command from `CODEBASE.md`.
@@ -75,11 +75,11 @@ Three reviewers look at the layer independently, then a council settles what to 
   - the repo path, the layer's fixed point SHA, the spec reference, and this layer's tickets
   - the `CODEBASE.md` sections for the touched modules, and for Standards the standards file
   - the instruction: "Call the Skill tool with `code-review` and run only the `<axis>` axis against this fixed point and this spec. Report as your agent definition says. Do not edit any files."
-- **Codex adversarial review** (unless `Codex review: off`): push the batch branch, then post one comment on the batch PR:
+- **Codex adversarial review** (unless `Codex review: off`): push the batch branch, then post one comment on the batch PR, then add the label **`codex:review`** to it:
   ```
-  @codex review adversarially, focusing on layer <n> (<fixed point>..<HEAD short SHA>): <the layer's riskiest area in one line, e.g. state restore after relaunch>
+  /codex-review focusing on layer <n> (<fixed point>..<HEAD short SHA>): <the layer's riskiest area in one line, e.g. state restore after relaunch>
   ```
-  The adversarial stance and finding bar come from the repo's `AGENTS.md` (`## Code Review Rules`, set up by `codex-tests`). Wait the way `codex-tests` Stage T2 describes, up to **20 minutes**. Then collect Codex's review body and its inline comments (`gh api repos/<owner>/<repo>/pulls/<n>/reviews` and `.../comments`, only those posted after your comment) and number them `X1, X2…` in order. Codex flags only high-priority issues, so no comments with a posted review means a clean pass. If nothing arrives in time, record "Codex review timed out" under **Other issues found in the run** and go on with two reports.
+  The watcher on Thomas's computer (see `codex-tests`) runs the local `codex` CLI on the PR's diff against its base, with the focus from your `/codex-review` comment and the stance from the repo's `AGENTS.md` (`## Code Review Rules`). It posts one comment starting `## Codex adversarial review`, with findings already numbered `X1, X2…`, and swaps the label to `codex:done` (or `codex:failed`). Wait the way `codex-tests` Stage T2 describes, up to **20 minutes** (subscribe to the PR; the comment wakes you). Use the comment as Codex's report. No findings in it means a clean pass. On `codex:failed` or no answer in time, record "Codex review failed or timed out" under **Other issues found in the run** and go on with two reports.
 
 **2. Council.** Start one **`review-council` sub-agent** (subagent type `skibidi:review-council`) with: the repo path, the fixed point and `HEAD`, the spec reference, this layer's tickets with their `Owns` and `Tests`, the standards file, and the three reports verbatim. It returns one table with a verdict per finding (`fix`, `leave`, `reject`, `ask`).
 
@@ -87,7 +87,7 @@ Then write or update the **Review report** file with the three reports and the c
 - **`fix`, when the finding came from Spec, or two or more reviewers agree on it:** fix it automatically. Start one `implementer` sub-agent with those council entries (location, decision). It may only change files that this layer's tickets own, never a `Tests` path, and the full test suite must pass afterwards. A fix that needs another file, or breaks the suite, goes to the user.
 - **`fix` from a single reviewer (Standards or Codex), `leave`, and `ask`: pause.** Show the user the council's table, then the three reports unchanged, without merging or reranking. For each, the user chooses **fix** or **leave** with a one-line reason, and may tag a "leave" as **`rule`**. Start one `implementer` sub-agent to make the chosen fixes, then run the full suite.
 - **`reject`:** record it with the council's reason. If the user disagrees, treat it as a `fix`.
-- **A council `ask` about a given test** goes back to Codex as a `@codex` comment on the batch PR, or to the user; implementers never edit it.
+- **A council `ask` about a given test** goes back to Codex as a new round in `CODEX-TESTS.md` plus the `codex:tests` label, or to the user; implementers never edit it.
 
 You may overrule the council on any entry, with a one-line reason in the review log.
 
@@ -122,7 +122,7 @@ Tests by: codex | claude
 Tests PR: <number, branch; only with Tests by: codex>
 Batch PR: <number>
 Codex review: on | off
-Codex models: <tests: gpt-6.1-sol, review: gpt-6.1-terra; as seen on the first run>
+Codex models: tests gpt-6.1-sol, review gpt-6.1-terra (the watcher's defaults; check the model named in its comments)
 
 ## Layers
 

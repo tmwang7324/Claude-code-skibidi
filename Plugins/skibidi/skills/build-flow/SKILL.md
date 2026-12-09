@@ -80,7 +80,7 @@ Call the Skill tool with "to-tickets".
 - **Done when:** the acceptance criteria written as test names, plus the test command from `CODEBASE.md`
 - **Tests:** the test files for those names. They are separate from **Owns**, because with `Tests by: codex` Codex writes them and the implementer may not change them.
 
-**Override, orchestration file:** when the breakdown has 3 or more tickets, also write `.scratch/<feature>/ORCHESTRATION.md` from the template in the `batch-implement` skill. Set `Tests by: codex` unless the user says otherwise or the repo isn't connected to Codex cloud: Codex then writes the contract tickets and every ticket's failing tests in one PR before any implementer starts (see the `codex-tests` skill). With `Tests by: codex`, put the contract tickets alone in layer 1, since Codex builds them. Group the tickets into **layers**: a layer is every ticket whose blockers are all in earlier layers.
+**Override, orchestration file:** when the breakdown has 3 or more tickets, also write `.scratch/<feature>/ORCHESTRATION.md` from the template in the `batch-implement` skill. Set `Tests by: codex` unless the user says otherwise or his Codex watcher isn't running for this repo: Codex then writes the contract tickets and every ticket's failing tests in one PR before any implementer starts (see the `codex-tests` skill). With `Tests by: codex`, put the contract tickets alone in layer 1, since Codex builds them. Group the tickets into **layers**: a layer is every ticket whose blockers are all in earlier layers.
 
 **Pause:** iterate on the breakdown until the user approves it, then publish.
 
