@@ -1,6 +1,6 @@
 # User skills
 
-A copy of the skills in `~/.claude/skills`, taken on 2026-12-04 (`retro` and `writing-for-agents` added on 2026-12-11). They are **not** part of the `skibidi` plugin, so installing the plugin does not load them.
+A copy of the skills in `~/.claude/skills`, taken on 2026-12-04 (`pr`, `retro` and `writing-for-agents` added on 2026-12-11). They are **not** part of the `skibidi` plugin, so installing the plugin does not load them.
 
 ## Where they come from
 
