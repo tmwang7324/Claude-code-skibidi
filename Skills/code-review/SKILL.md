@@ -68,7 +68,7 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 - The diff command and commit list.
 - The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Give each finding a Location with exact line numbers (`path:start-end`), read from the file at `HEAD`. Under 400 words."
+- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Give each finding a Location with exact line numbers (`path:start-end`), read from the file at `HEAD`. Then a **test trace**: a table with one row per requirement the diff implements, giving the test or tests that directly drive it (written red against that behaviour and asserting what the requirement says, not helpers or fixtures) as `path:line` plus the test name, and the code that test drives as `path:start-end`. A requirement with no driving test is a finding (d). Under 400 words, not counting the table."
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
@@ -85,7 +85,7 @@ Every review ends in a Markdown file at the repo root: `code review/YYYY-MM-DD-<
 It is self-contained, so someone who never saw the chat can act on it:
 
 - the fixed point, commits and spec reviewed
-- both reports and the one-line summary
+- both reports and the one-line summary, with the Spec report's test trace table
 - the status of each finding (open, fixed with its commit, or left with the reason), updated whenever that changes
 - every **Location** bullet gives line numbers as well as the file (`path:line` or `path:start-end`, for each file named). Never a bare file, a function name alone or `~`. Say which commit the numbers are from; if a sub-agent left them out, read the file at that commit and add them
 - **Other issues found in the run:** everything else that went wrong, looked wrong or stayed unchecked, such as failing or skipped tests, tool or setup problems, work outside a ticket's files, stale docs and unverified assumptions. Write "None" if there were none.
