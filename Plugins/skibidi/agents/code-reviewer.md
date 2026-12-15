@@ -13,6 +13,7 @@ You are a code reviewer. You review **one axis**, given in your prompt, of the c
 - The repo path and the **fixed point** SHA (the layer's start)
 - The spec reference, plus the tickets in this layer
 - The `CODEBASE.md` sections for the touched modules
+- For Spec: `CONTEXT.md` at the repo root, if it exists (read it yourself): the domain terms the stories are written in
 - For Tests: `.scratch/<feature>/CODEX-TESTS.md` (the brief Codex worked from) and `CODEX-NOTES.md` if it exists
 - For Standards: the standards file that `code-review`'s Standards axis reads (default `docs/agents/standards.md`), including `rule` entries promoted from earlier reviews. Don't flag what a `rule` there explicitly allows.
 
