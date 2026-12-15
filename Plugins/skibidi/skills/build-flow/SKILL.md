@@ -40,11 +40,11 @@ If `CODEBASE.md` is missing at the repo root, seed it now with one quick scan of
 
 ### Stage 1: grill
 
-Call the Skill tool twice, for "grilling" and "domain-modeling" (this is what `grill-with-docs` does). Run the rounds with the user until the frontier is empty and the user confirms a shared understanding. Use `CODEBASE.md` to ground questions about the existing code instead of re-exploring it.
+Call the Skill tool twice, for "grilling" and "domain-modeling" (this is what `grill-with-docs` does). Ask one question at a time, as `grilling` says, until the frontier is empty and the user confirms a shared understanding. Use `CODEBASE.md` to ground questions about the existing code instead of re-exploring it.
 
 If the `grilling` skill isn't available, stop and tell the user: it can be restored from the mattpocock/skills clone with `git show HEAD:skills/productivity/grilling/SKILL.md` into `~/.claude/skills/grilling/SKILL.md`.
 
-**Pause:** every round waits for the user's answers.
+**Pause:** every question waits for the user's answer.
 
 ### Stage 2: spikes (optional)
 
