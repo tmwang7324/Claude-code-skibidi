@@ -17,3 +17,6 @@
 - **Tests PR**: the PR where Codex builds the contract tickets and writes every ticket's failing tests from the brief in `.scratch/<feature>/CODEX-TESTS.md`.
 - **Batch PR**: the draft PR for a batch's branch. Codex's adversarial review runs on it, once per layer.
 - **Council**: the `review-council` agent that turns a layer's three reviews into one verdict per finding: fix, leave, reject or ask.
+- **Plugin version**: the `version` in a plugin's `plugin.json`, the only place it is set. Installed copies update only when it changes.
+- **Release tag**: `<plugin>--v<version>` on the merge commit that shipped that version, made by `claude plugin tag`.
+- **Variant**: how a run reviewed and paused, recorded in `ORCHESTRATION.md`: `review council` or `review loop`, pauses on or off, Codex on or off.

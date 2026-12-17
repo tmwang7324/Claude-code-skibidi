@@ -25,6 +25,20 @@ To pull later changes: `/plugin marketplace update tmwang-tools`.
 
 If an older standalone copy exists at `~/.claude/skills/build-flow`, remove it so `/build-flow` and `/skibidi:build-flow` don't both show up.
 
+## Versioning and releases
+
+Each plugin's version lives in one place: its `.claude-plugin/plugin.json`. The marketplace entries don't repeat it (if both are set, `plugin.json` wins silently).
+
+Installed copies update only when that version changes: `/plugin marketplace update tmwang-tools` skips a commit that keeps the same version. So:
+
+1. **Any change under a plugin's folder bumps its version** in the same PR. Before 1.0: minor (`0.3.0` → `0.4.0`) for a new stage, skill, agent, template field or changed behaviour; patch (`0.3.0` → `0.3.1`) for wording and fixes.
+2. **Add a `## <version>` entry** to that plugin's `CHANGELOG.md` (`Plugins/skibidi/`, `Mods/hook-activity-monitor/`).
+3. **Tag after the merge**, from `main`: `claude plugin tag Plugins/skibidi --push` creates `skibidi--v<version>` (and checks `plugin.json` against the marketplace).
+
+`scripts/check-versions.sh [base-ref]` checks rules 1 and 2 and that no marketplace entry sets `version`; the `plugin versions` workflow runs it on every PR. `claude plugin validate .` is a further local check.
+
+**Pin a version** on a machine: `/plugin marketplace add tmwang7324/claude-code-skibidi#skibidi--v0.3.0`. **See which version a build used:** the `Plugin:` and `Variant:` lines in its `.scratch/<feature>/ORCHESTRATION.md`.
+
 ## Layout
 
 - `.claude-plugin/marketplace.json`: the marketplace catalog
@@ -32,3 +46,4 @@ If an older standalone copy exists at `~/.claude/skills/build-flow`, remove it s
 - `Mods/hook-activity-monitor/`: the mod plugin
 - `Skills/`: a copy of my user skills from `~/.claude/skills`, not part of any plugin
 - `docs/adr/`, `CONTEXT.md`: decisions and glossary for the build workflow
+- `scripts/check-versions.sh`, `.github/workflows/`: release checks; each plugin's `CHANGELOG.md` sits in its folder

@@ -1,0 +1,14 @@
+name: plugin versions
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check versions, changelogs and the marketplace
+        run: scripts/check-versions.sh "origin/${{ github.base_ref || 'main' }}"

@@ -44,7 +44,8 @@ Redact secrets, names and personal text that a report quotes. Don't commit the f
    - `codex`: if the tests PR isn't merged yet, call the Skill tool with `skibidi:codex-tests` for this feature and continue only once it hands back. The contract tickets are then already built, so mark them done and start at the first layer after them.
    - `claude`: implementers write their own tests, as before.
 4. **Batch PR.** Push the batch branch and open a **draft PR** for it (or reuse the one under `Batch PR:`), and record its number under `Batch PR:`. Codex's adversarial review runs on this PR. If the watcher isn't running for this repo, record `Codex review: off` and skip the Codex parts of B3.
-5. Show the user the layers in one short list and start.
+5. **Record the run.** Set `Plugin:` to this plugin's version and commit: the `version` in `.claude-plugin/plugin.json` two folders up from this skill's base directory, and that folder's `git rev-parse --short HEAD` if it is a git checkout (else `unknown`). Set `Variant:` to how this run reviews and pauses: `review council` or `review loop` (findings go back to the same reviewers until they confirm clean, with no council), `pauses on` or `off`, `Codex on` or `off`. Keep the first values when resuming; if the plugin version changed since, add the new one after a comma.
+6. Show the user the layers in one short list and start.
 
 ## Stage B2: implement a layer
 
@@ -118,6 +119,8 @@ Repeat B2 to B4 for each layer. When every layer is done:
 Spec: <path or issue>
 Batch start SHA: <set at B1; with Tests by: codex, the tests PR's merge SHA>
 Status: planned | running | done
+Plugin: skibidi <version> (<commit or unknown>)
+Variant: review council | review loop; pauses on | off; Codex on | off
 Tests by: codex | claude
 Tests PR: <number, branch; only with Tests by: codex>
 Batch PR: <number>
