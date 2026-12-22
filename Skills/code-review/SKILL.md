@@ -62,6 +62,7 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 **Standards sub-agent prompt** should include:
 
+- The path or issue reference of the spec, if there is one, to read before reviewing. The spec's decisions win over a standard, so a fix that would undo one is not a finding.
 - The full diff command and commit list.
 - The `CODEBASE.md` sections for the touched modules, if there is one.
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).

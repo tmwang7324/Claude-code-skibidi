@@ -48,7 +48,7 @@ Don't poll inside a turn. In a cloud session, subscribe to the PR's activity and
 
 ## Stage T3: review the tests PR
 
-Start **one `code-reviewer` sub-agent** with `axis: Tests` (subagent type `skibidi:code-reviewer`). Its prompt contains only: the repo path, the tests PR's base SHA as the fixed point (check out the PR head first), the spec reference, `CODEX-TESTS.md`, and `CODEX-NOTES.md` if Codex wrote one.
+Start **one `code-reviewer` sub-agent** with `axis: Tests` (subagent type `skibidi:code-reviewer`). Its prompt contains only: the repo path, the tests PR's base SHA as the fixed point (check out the PR head first), a line `Spec: <issue URL, #number or spec path>`, `CODEX-TESTS.md`, and `CODEX-NOTES.md` if Codex wrote one.
 
 Then, from its report:
 - **Contract or test bugs** (a test asserts something the spec doesn't say, misses a Done-when name, passes already, fails for the wrong reason, or touches a file outside the boundary): append them to `.scratch/<feature>/CODEX-TESTS.md` under a `## Round <n> fixes` heading (each with its location and fix), commit and push that to the branch, put the `codex:tests` label back on the PR, and go back to Stage T2. At most **2** rounds; after that, show Thomas what is still disputed.

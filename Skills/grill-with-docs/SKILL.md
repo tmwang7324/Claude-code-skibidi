@@ -4,4 +4,6 @@ description: A relentless interview to sharpen a plan or design, which also crea
 disable-model-invocation: true
 ---
 
-Call the Skill tool twice, for "grilling" and "domain-modeling".
+Before anything else, Read `CONTEXT.md` and `CODEBASE.md` at the repo root in full, whichever exist, and have every sub-agent do the same.
+
+Then call the Skill tool twice, for "grilling" and "domain-modeling".

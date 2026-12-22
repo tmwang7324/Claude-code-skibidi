@@ -109,8 +109,9 @@ Once the build is done and the tests pass, go straight on to Stage 5b in the sam
 This mode keeps the two Claude reviewers only. Codex's tests-first handoff and adversarial review, and the review council, run in `/build-flow run`, where there is a PR to hang them on.
 
 Start **two `code-reviewer` sub-agents in parallel** (Agent tool, subagent type `skibidi:code-reviewer`), one with `axis: Standards` and one with `axis: Spec`. Each prompt contains only:
-- the repo path, the fixed point SHA from 5a, and the ticket path or issue reference (the spec source),
-- the `CODEBASE.md` sections for the touched modules, and for Standards the standards file,
+- the repo path, the fixed point SHA from 5a, and the ticket being reviewed,
+- a line `Spec: <issue URL, #number or spec path>` on both axes: the spec the ticket came from, or the ticket itself if it has no parent spec. The plugin's read-first hook denies a reviewer started without it,
+- the names of the `CODEBASE.md` sections for the touched modules (the reviewer reads the file itself), and for Standards the standards file,
 - the instruction: "Call the Skill tool with `code-review` and run only the `<axis>` axis against this fixed point and this spec. Report as your agent definition says. Do not edit any files."
 
 If the `code-reviewer` agent isn't installed, start one general-purpose sub-agent with the same inputs that runs the Standards axis and then the Spec axis, keeping two separate reports as `code-review` describes.

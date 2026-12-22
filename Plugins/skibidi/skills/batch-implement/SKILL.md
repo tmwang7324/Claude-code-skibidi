@@ -21,6 +21,10 @@ At the start of each stage, tell the user in one line which stage this is (for e
 - **`.scratch/<feature>/ORCHESTRATION.md`**: the ticket graph, layers, owned files, the batch's start SHA, progress, and the review log (template at the end). It lets a new session resume a batch. The tracker stays the source of truth for whether a ticket is done.
 - **Standards file**: the file `code-review`'s Standards axis reads (default `docs/agents/standards.md`). Rules promoted from review choices go here.
 
+## Read-first hook
+
+The plugin's hook (`hooks/read_first.py`) denies a sub-agent's tool calls until it has read `CONTEXT.md` and `CODEBASE.md` in full, so don't paste either file into a prompt. Every read costs the whole file, which is one more reason to keep `CODEBASE.md` pruned at Stage B4.
+
 ## Review report
 
 Every review produces a Markdown file at the repo root, `code review/YYYY-MM-DD-<short-slug>.md`, one per run. You write it, because reviewers are read-only. Create it as soon as the reports are back, before pausing for choices, and update it after every choice, fix and later layer.
@@ -53,7 +57,7 @@ Record the layer's fixed point in `ORCHESTRATION.md` (`git rev-parse HEAD`, befo
 For every ticket in the layer, start one **`implementer` sub-agent** (Agent tool, subagent type `skibidi:implementer`, isolation `worktree`) in parallel. Each prompt contains only:
 - the ticket reference and its context pack
 - the spec reference and its confirmed test seams
-- the `CODEBASE.md` sections its context pack names
+- the names of the `CODEBASE.md` sections its context pack lists (names only: the agent reads the file itself)
 - `Tests by: codex` or `claude`, and for `codex` the ticket's `Tests` paths
 
 When they report:
@@ -72,8 +76,9 @@ Three reviewers look at the layer independently, then a council settles what to 
 
 **1. Start all three at once:**
 - **Two `code-reviewer` sub-agents in parallel** (subagent type `skibidi:code-reviewer`), one with `axis: Standards` and one with `axis: Spec`. Each prompt contains only:
-  - the repo path, the layer's fixed point SHA, the spec reference, and this layer's tickets
-  - the `CODEBASE.md` sections for the touched modules, and for Standards the standards file
+  - the repo path, the layer's fixed point SHA, and this layer's tickets
+  - a line `Spec: <issue URL, #number or spec path>`, on **both** axes: the ticket that holds the spec's decisions. The read-first hook denies a reviewer started without it, and makes the reviewer fetch that ticket before it reviews
+  - the names of the `CODEBASE.md` sections for the touched modules, and for Standards the standards file
   - the instruction: "Call the Skill tool with `code-review` and run only the `<axis>` axis against this fixed point and this spec. Report as your agent definition says. Do not edit any files."
 - **Codex adversarial review** (unless `Codex review: off`): push the batch branch, then post one comment on the batch PR, then add the label **`codex:review`** to it:
   ```
