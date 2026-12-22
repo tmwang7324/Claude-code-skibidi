@@ -5,7 +5,7 @@ A copy of the skills in `~/.claude/skills`, taken on 2026-12-04 (`pr`, `retro` a
 ## Where they come from
 
 - `explain-code`: my own, adapted from Geoffrey Litt's `explain-diff`.
-- `build-flow` is not here: it lives only in the `skibidi` plugin (`Plugins/skibidi/skills/build-flow/`).
+- `build-flow` and `wayfinder` are not here: they live only in the `skibidi` plugin (`Plugins/skibidi/skills/`). `wayfinder` moved there on 2026-12-22 so cloud sessions get it with the plugin.
 - The rest: from [mattpocock/skills](https://github.com/mattpocock/skills), MIT license (see `LICENSE-mattpocock`). Some are unchanged and some are edited, mostly to let Claude invoke them itself (`disable-model-invocation: false`).
 
 ## Install on a new machine
