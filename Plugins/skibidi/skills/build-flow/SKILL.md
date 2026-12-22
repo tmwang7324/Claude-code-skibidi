@@ -34,9 +34,9 @@ At the start of each stage, tell the user in one line which stage this is (for e
 
 ### Stage 0: setup check
 
-If `docs/agents/issue-tracker.md` is missing in this repo, call the Skill tool with "setup-matt-pocock-skills" and finish it with the user before going on. `to-spec`, `to-tickets` and `code-review` all depend on it. If it exists, say so in one line and continue.
+If `docs/agents/issue-tracker.md`, `CODEBASE.md` or a CI workflow is missing in this repo, call the Skill tool with "skibidi:setup-thomas" and finish it with the user before going on. It keeps what exists and fills the gaps; `to-spec`, `to-tickets`, `code-review` and every sub-agent depend on the result. If the user declines a piece, note it and continue, as long as the tracker file and `CODEBASE.md` exist.
 
-If `CODEBASE.md` is missing at the repo root, seed it now with one quick scan of the repo: the build, test and run commands (verified by running the test command once), the module → path map, the main seams and entry points, the test helpers and fixtures, and any gotchas you hit while scanning. Follow the entry rules under **Shared files**. If it exists, read it and say so in one line.
+If all three exist, read `CODEBASE.md`, say so in one line and continue.
 
 ### Stage 1: grill
 

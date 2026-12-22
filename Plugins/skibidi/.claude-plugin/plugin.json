@@ -1,6 +1,6 @@
 {
   "name": "skibidi",
-  "version": "0.3.0",
-  "description": "build-flow (idea to explainer), batch-implement (orchestrated Sonnet sub-agents, layer by layer, Claude + Codex reviews reconciled by a council), codex-tests (Codex writes the contract and failing tests first) and wayfinder (decision-ticket map for efforts too big for one session), with implementer, code-reviewer and review-council agents",
+  "version": "0.4.0",
+  "description": "build-flow (idea to explainer), batch-implement (orchestrated Sonnet sub-agents, layer by layer, Claude + Codex reviews reconciled by a council), codex-tests (Codex writes the contract and failing tests first), wayfinder (decision-ticket map for efforts too big for one session) and setup-thomas (CI, issue tracker, CODEBASE.md, CONTEXT.md and standards for a repo), with implementer, code-reviewer and review-council agents",
   "author": { "name": "Thomas Wang" }
 }
