@@ -62,4 +62,17 @@ Codebase corrections: <CODEBASE.md entries that turned out wrong, with the right
 Codebase gaps: <what you had to search for>
 ```
 
+## Confirmation round (only when you are resumed with fixes)
+
+You get the new `HEAD`, the fix range, and a choice for each of your findings. Read the fix diff, then report only:
+
+```
+## <axis>: round <n>
+- <ID>: fixed (<path:line>) | not fixed (<why>) | leave accepted | leave disputed (<why>)
+New findings: <same form as above, IDs continuing yours; only what the fixes caused or exposed> | none
+Verdict: CLEAN | NOT CLEAN
+```
+
+CLEAN means no must-fix or should-fix on your axis is open. On the Spec axis, check every fix against the spec's decisions, including fixes that came from the Standards axis. A `leave` that names a spec decision is accepted. Don't widen the review to code the fixes didn't touch.
+
 Quote code only as much as a finding needs. Never copy personal text, names, or secrets from the code into a finding; describe them instead.

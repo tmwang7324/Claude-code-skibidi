@@ -1,6 +1,6 @@
 ---
 name: batch-implement
-description: "Build many tickets in one session as an orchestrator: Sonnet implementer sub-agents in their own worktrees, layer by layer through the ticket graph, a three-way review per layer (Claude Standards + Claude Spec + Codex adversarial on the PR, reconciled by a review council), and CODEBASE.md kept current. With Tests by: codex, Codex writes the contract and failing tests first via codex-tests. Use for a large change or a spec with 3+ tickets, via /build-flow run <feature> or directly as /batch-implement <feature or tickets>. For one or two tickets use implement instead."
+description: "Build many tickets in one session as an orchestrator: Sonnet implementer sub-agents in their own worktrees, layer by layer through the ticket graph, a three-way review per layer (Claude Standards + Claude Spec + Codex adversarial on the PR, reconciled by a review council), and CODEBASE.md kept current. With Tests by: codex, Codex writes the contract and failing tests first via codex-tests. Use for a large change or a spec with 3+ tickets, via /build-flow run <feature>, /build-flow loop <feature> (unattended: review, fix, re-check until clean, no Codex or council) or directly as /batch-implement <feature or tickets>. For one or two tickets use implement instead."
 argument-hint: "<feature> | <ticket refs>"
 disable-model-invocation: false
 ---
@@ -37,6 +37,14 @@ It is self-contained, so someone who never saw the chat can act on it:
 
 Redact secrets, names and personal text that a report quotes. Don't commit the file unless the user asks.
 
+## Review mode
+
+`Review:` in `ORCHESTRATION.md` picks how each layer is reviewed (missing means `council`):
+- **`council`**: Stage B3 below, with its pauses.
+- **`loop`**: read [REVIEW-LOOP.md](REVIEW-LOOP.md) now, and follow it wherever this file says Stage B3.
+
+With `Pauses: off`, skip every **Pause** and every "ask the user" in this file: decide, log the choice with its reason, and go on. The stops listed in `REVIEW-LOOP.md` still apply. Skip the batch PR too unless the user asked for one.
+
 ## Stage B1: start
 
 1. Read `CODEBASE.md` and the spec. If `CODEBASE.md` is missing, stop and suggest `/build-flow` (its Stage 0 seeds it), or seed it now from one quick scan if the user prefers.
@@ -59,6 +67,8 @@ For every ticket in the layer, start one **`implementer` sub-agent** (Agent tool
 - the spec reference and its confirmed test seams
 - the names of the `CODEBASE.md` sections its context pack lists (names only: the agent reads the file itself)
 - `Tests by: codex` or `claude`, and for `codex` the ticket's `Tests` paths
+
+**A chain of tickets** (each one blocked by the one before, often sharing files) gains nothing from parallel agents. With `Review: loop`, group up to 4 of them into one layer with one implementer that works them in order, one commit per ticket.
 
 When they report:
 - **Done:** merge each worktree's branch into the batch's branch **in ticket order**. Because the tickets own separate files, the merges are clean. If one isn't, stop and show the user.
@@ -123,6 +133,8 @@ Repeat B2 to B4 for each layer. When every layer is done:
 Spec: <path or issue>
 Batch start SHA: <set at B1; with Tests by: codex, the tests PR's merge SHA>
 Status: planned | running | done
+Review: council | loop
+Pauses: on | off
 Tests by: codex | claude
 Tests PR: <number, branch; only with Tests by: codex>
 Batch PR: <number>

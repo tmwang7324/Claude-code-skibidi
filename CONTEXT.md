@@ -16,5 +16,7 @@
 - **Tests by**: who writes a feature's tests, set in `ORCHESTRATION.md`: `codex` (Codex writes the contract and failing tests first, in the tests PR) or `claude` (each implementer writes its own).
 - **Tests PR**: the PR where Codex builds the contract tickets and writes every ticket's failing tests from the brief in `.scratch/<feature>/CODEX-TESTS.md`.
 - **Batch PR**: the draft PR for a batch's branch. Codex's adversarial review runs on it, once per layer.
+- **Review loop**: the unattended review mode (`/build-flow loop`): a layer's two reviewers report, the implementers fix, and the same reviewers confirm, up to 3 rounds. The alternative to the **council**.
+- **CLEAN**: a reviewer's verdict that no must-fix or should-fix is open on its axis.
 - **Read-first gate**: the `skibidi` hook that denies an agent's tool calls until it has read `CONTEXT.md` and `CODEBASE.md`, and, for a reviewer, fetched the spec ticket.
 - **Council**: the `review-council` agent that turns a layer's three reviews into one verdict per finding: fix, leave, reject or ask.

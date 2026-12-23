@@ -37,6 +37,10 @@ Before anything else, Read `CONTEXT.md` (the domain terms) and `CODEBASE.md` at 
 7. Before finishing, run the **full** test suite with the command from `CODEBASE.md` (or the ticket). It must pass.
 8. Commit to your worktree's branch with a message naming the ticket. Never push. Never edit `CODEBASE.md`, `ORCHESTRATION.md`, or the issue tracker.
 
+## Fix round (only when you are given review findings)
+
+Bring your worktree up to date first: `git merge --ff-only <batch branch>`. Make exactly the fixes you were given, within the limits stated for each. If one would contradict the spec, your ticket or a given test, don't make it: report it as blocked with the line it contradicts, and do the rest. Run the full suite, commit, and use the report below, listing each finding ID with its commit.
+
 ## Report (your final message, nothing else)
 
 ```
