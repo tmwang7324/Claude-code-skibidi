@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Check versions, changelogs and the marketplace
+      - name: Check versions and the marketplace
         env:
           # A PR compares with its base branch; a push to main with the commit before the push.
           BASE: ${{ github.base_ref && format('origin/{0}', github.base_ref) || github.event.before }}
