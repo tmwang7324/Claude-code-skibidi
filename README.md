@@ -35,7 +35,7 @@ Installed copies update only when that version changes: `/plugin marketplace upd
 2. **Add a `## <version>` entry** to that plugin's `CHANGELOG.md` (`Plugins/skibidi/`, `Mods/hook-activity-monitor/`).
 3. **Tag after the merge**, from `main`: `claude plugin tag Plugins/skibidi --push` creates `skibidi--v<version>` (and checks `plugin.json` against the marketplace).
 
-`scripts/check-versions.sh [base-ref]` checks rules 1 and 2 and that no marketplace entry sets `version`; the `plugin versions` workflow runs it on every PR and every push to `main`. `claude plugin validate .` is a further local check. The terms used here (bump, drift, pin and so on) are defined in the glossary, `CONTEXT.md`.
+`scripts/check-versions.sh [base-ref]` checks rules 1 and 2 and that no marketplace entry sets `version`; the `plugin versions` workflow runs it on every PR and every push to `main`. `claude plugin validate .` is a further local check.
 
 **Pin a version** on a machine: `/plugin marketplace add tmwang7324/claude-code-skibidi#skibidi--v0.5.0`. **See which version a build used:** the `Plugin:` line in its `.scratch/<feature>/ORCHESTRATION.md`.
 
