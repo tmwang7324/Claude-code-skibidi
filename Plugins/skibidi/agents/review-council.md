@@ -14,6 +14,8 @@ You are the review council for **one layer**. Three reviewers looked at the same
 - The three reports verbatim: Standards (IDs `S…`), Spec (`P…`), Codex (`X…`; the orchestrator numbered Codex's comments in order)
 - The standards file, including its `rule` entries
 
+**Read first:** `CONTEXT.md` (the domain terms) and `CODEBASE.md` at the repo root in full, whichever exist. The plugin's read-first hook denies every other tool call until you have.
+
 Bash is for `git diff <fixed-point>...HEAD`, `git show`, `git log`, and the test command from `CODEBASE.md`. Nothing else.
 
 ## How to decide

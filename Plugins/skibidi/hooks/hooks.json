@@ -1,0 +1,23 @@
+{
+  "description": "Read-first gate: build-flow sub-agents, wayfinder and grill-with-docs read CONTEXT.md and CODEBASE.md before anything else; code reviewers also read the spec ticket",
+  "hooks": {
+    "UserPromptExpansion": [
+      {
+        "matcher": "(^|:)(build-flow|batch-implement|codex-tests|wayfinder|grill-with-docs)$",
+        "hooks": [{ "type": "command", "command": "python3", "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/hooks/read_first.py"], "timeout": 10 }]
+      }
+    ],
+    "SubagentStart": [
+      { "hooks": [{ "type": "command", "command": "python3", "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/hooks/read_first.py"], "timeout": 10 }] }
+    ],
+    "PreToolUse": [
+      { "hooks": [{ "type": "command", "command": "python3", "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/hooks/read_first.py"], "timeout": 10 }] }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Read|Bash",
+        "hooks": [{ "type": "command", "command": "python3", "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/hooks/read_first.py"], "timeout": 10 }]
+      }
+    ]
+  }
+}

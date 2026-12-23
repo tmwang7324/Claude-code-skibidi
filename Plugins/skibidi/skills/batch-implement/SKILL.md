@@ -1,6 +1,6 @@
 ---
 name: batch-implement
-description: "Build many tickets in one session as an orchestrator: Sonnet implementer sub-agents in their own worktrees, layer by layer through the ticket graph, a three-way review per layer (Claude Standards + Claude Spec + Codex adversarial on the PR, reconciled by a review council), and CODEBASE.md kept current. With Tests by: codex, Codex writes the contract and failing tests first via codex-tests. Use for a large change or a spec with 3+ tickets, via /build-flow run <feature> or directly as /batch-implement <feature or tickets>. For one or two tickets use implement instead."
+description: "Build many tickets in one session as an orchestrator: Sonnet implementer sub-agents in their own worktrees, layer by layer through the ticket graph, a three-way review per layer (Claude Standards + Claude Spec + Codex adversarial on the PR, reconciled by a review council), and CODEBASE.md kept current. With Tests by: codex, Codex writes the contract and failing tests first via codex-tests. Use for a large change or a spec with 3+ tickets, via /build-flow run <feature>, /build-flow loop <feature> (unattended: review, fix, re-check until clean, no Codex or council) or directly as /batch-implement <feature or tickets>. For one or two tickets use implement instead."
 argument-hint: "<feature> | <ticket refs>"
 disable-model-invocation: false
 ---
@@ -21,6 +21,10 @@ At the start of each stage, tell the user in one line which stage this is (for e
 - **`.scratch/<feature>/ORCHESTRATION.md`**: the ticket graph, layers, owned files, the batch's start SHA, progress, and the review log (template at the end). It lets a new session resume a batch. The tracker stays the source of truth for whether a ticket is done.
 - **Standards file**: the file `code-review`'s Standards axis reads (default `docs/agents/standards.md`). Rules promoted from review choices go here.
 
+## Read-first hook
+
+The plugin's hook (`hooks/read_first.py`) denies a sub-agent's tool calls until it has read `CONTEXT.md` and `CODEBASE.md` in full, so don't paste either file into a prompt. Every read costs the whole file, which is one more reason to keep `CODEBASE.md` pruned at Stage B4.
+
 ## Review report
 
 Every review produces a Markdown file at the repo root, `code review/YYYY-MM-DD-<short-slug>.md`, one per run. You write it, because reviewers are read-only. Create it as soon as the reports are back, before pausing for choices, and update it after every choice, fix and later layer.
@@ -33,6 +37,14 @@ It is self-contained, so someone who never saw the chat can act on it:
 
 Redact secrets, names and personal text that a report quotes. Don't commit the file unless the user asks.
 
+## Review mode
+
+`Review:` in `ORCHESTRATION.md` picks how each layer is reviewed (missing means `council`):
+- **`council`**: Stage B3 below, with its pauses.
+- **`loop`**: read [REVIEW-LOOP.md](REVIEW-LOOP.md) now, and follow it wherever this file says Stage B3.
+
+With `Pauses: off`, skip every **Pause** and every "ask the user" in this file: decide, log the choice with its reason, and go on. The stops listed in `REVIEW-LOOP.md` still apply. Skip the batch PR too unless the user asked for one.
+
 ## Stage B1: start
 
 1. Read `CODEBASE.md` and the spec. If `CODEBASE.md` is missing, stop and suggest `/build-flow` (its Stage 0 seeds it), or seed it now from one quick scan if the user prefers.
@@ -44,7 +56,7 @@ Redact secrets, names and personal text that a report quotes. Don't commit the f
    - `codex`: if the tests PR isn't merged yet, call the Skill tool with `skibidi:codex-tests` for this feature and continue only once it hands back. The contract tickets are then already built, so mark them done and start at the first layer after them.
    - `claude`: implementers write their own tests, as before.
 4. **Batch PR.** Push the batch branch and open a **draft PR** for it (or reuse the one under `Batch PR:`), and record its number under `Batch PR:`. Codex's adversarial review runs on this PR. If the watcher isn't running for this repo, record `Codex review: off` and skip the Codex parts of B3.
-5. **Record the run.** Set `Plugin:` to this plugin's version and commit: the `version` in `.claude-plugin/plugin.json` two folders up from this skill's base directory, and that folder's `git rev-parse --short HEAD` if it is a git checkout (else `unknown`). Set `Variant:` to how this run reviews and pauses: `review council` or `review loop` (findings go back to the same reviewers until they confirm clean, with no council), `pauses on` or `off`, `Codex on` or `off`. Keep the first values when resuming; if the plugin version changed since, add the new one after a comma.
+5. **Record the run.** Set `Plugin:` to this plugin's version and commit: the `version` in `.claude-plugin/plugin.json` two folders up from this skill's base directory, and that folder's `git rev-parse --short HEAD` if it is a git checkout (else `unknown`). `Review:`, `Pauses:` and `Codex review:` record how the run was reviewed, so fill in any that are missing with the values you are using. When resuming, keep the first `Plugin:` value; if the version changed since, add the new one after a comma.
 6. Show the user the layers in one short list and start.
 
 ## Stage B2: implement a layer
@@ -54,8 +66,10 @@ Record the layer's fixed point in `ORCHESTRATION.md` (`git rev-parse HEAD`, befo
 For every ticket in the layer, start one **`implementer` sub-agent** (Agent tool, subagent type `skibidi:implementer`, isolation `worktree`) in parallel. Each prompt contains only:
 - the ticket reference and its context pack
 - the spec reference and its confirmed test seams
-- the `CODEBASE.md` sections its context pack names
+- the names of the `CODEBASE.md` sections its context pack lists (names only: the agent reads the file itself)
 - `Tests by: codex` or `claude`, and for `codex` the ticket's `Tests` paths
+
+**A chain of tickets** (each one blocked by the one before, often sharing files) gains nothing from parallel agents. With `Review: loop`, group up to 4 of them into one layer with one implementer that works them in order, one commit per ticket.
 
 When they report:
 - **Done:** merge each worktree's branch into the batch's branch **in ticket order**. Because the tickets own separate files, the merges are clean. If one isn't, stop and show the user.
@@ -73,8 +87,9 @@ Three reviewers look at the layer independently, then a council settles what to 
 
 **1. Start all three at once:**
 - **Two `code-reviewer` sub-agents in parallel** (subagent type `skibidi:code-reviewer`), one with `axis: Standards` and one with `axis: Spec`. Each prompt contains only:
-  - the repo path, the layer's fixed point SHA, the spec reference, and this layer's tickets
-  - the `CODEBASE.md` sections for the touched modules, and for Standards the standards file
+  - the repo path, the layer's fixed point SHA, and this layer's tickets
+  - a line `Spec: <issue URL, #number or spec path>`, on **both** axes: the ticket that holds the spec's decisions. The read-first hook denies a reviewer started without it, and makes the reviewer fetch that ticket before it reviews
+  - the names of the `CODEBASE.md` sections for the touched modules, and for Standards the standards file
   - the instruction: "Call the Skill tool with `code-review` and run only the `<axis>` axis against this fixed point and this spec. Report as your agent definition says. Do not edit any files."
 - **Codex adversarial review** (unless `Codex review: off`): push the batch branch, then post one comment on the batch PR, then add the label **`codex:review`** to it:
   ```
@@ -120,7 +135,8 @@ Spec: <path or issue>
 Batch start SHA: <set at B1; with Tests by: codex, the tests PR's merge SHA>
 Status: planned | running | done
 Plugin: skibidi <version> (<commit or unknown>)
-Variant: review council | review loop; pauses on | off; Codex on | off
+Review: council | loop
+Pauses: on | off
 Tests by: codex | claude
 Tests PR: <number, branch; only with Tests by: codex>
 Batch PR: <number>

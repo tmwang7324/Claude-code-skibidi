@@ -2,12 +2,23 @@
 
 Versions follow `plugin.json`. Each release is tagged `skibidi--v<version>` (see "Versioning and releases" in the repo README).
 
-## 0.3.0 (2026-12-17)
+## 0.5.0 (2026-12-23)
 
-- `ORCHESTRATION.md` records the run: a `Plugin:` line (plugin version and commit) and a `Variant:` line (review mode, pauses, Codex), set at B1, so a retro can tell which flow a run used.
-- Reviews read `CODEBASE.md`; the Spec axis also reads `CONTEXT.md` (8e727b8, merged after 0.2.1 without a version bump).
+- `/build-flow loop`: an unattended build where the same two reviewers confirm the fixes, up to 3 rounds per layer (ADR 0009; 2636e4c, merged without a bump).
+- Read-first hook: build-flow sub-agents, `wayfinder` and `grill-with-docs` must read `CONTEXT.md` and `CODEBASE.md` first, and reviewers must fetch the spec ticket (ADR 0008; 57309a4, merged without a bump). Needs `python3`.
+- On the Standards axis, spec decisions win over standards (57309a4).
+- `ORCHESTRATION.md` records the plugin version and commit in a `Plugin:` line, set at B1.
+- The marketplace entry no longer repeats the version; `plugin.json` is the only source (ADR 0007).
+
+## 0.4.0 (2026-12-22, 434c547)
+
+- `setup-thomas` skill: sets up a repo's CI, issue tracker docs, `CODEBASE.md`, `CONTEXT.md` and standards.
+
+## 0.3.0 (2026-12-22, d244498)
+
+- `wayfinder` ships with the plugin.
+- Reviews read `CODEBASE.md`; the Spec axis also reads `CONTEXT.md` (8e727b8, merged after 0.2.1 without a bump).
 - Grilling asks one question at a time (accdc02, also merged without a bump).
-- The marketplace entry no longer repeats the version; `plugin.json` is the only source.
 
 ## 0.2.1 (2026-12-12, 678cf80)
 

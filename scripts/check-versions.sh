@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Release checks for the plugins in .claude-plugin/marketplace.json.
-# Usage: scripts/check-versions.sh [base-ref]   (default base: origin/main)
+# Usage: scripts/check-versions.sh [base-ref]   (default base: origin/main; CI passes the pre-push commit on main)
 # Fails when:
 #   - a marketplace entry sets "version" (plugin.json is the only source),
 #   - a plugin's files changed since base-ref but its version did not,

@@ -12,16 +12,20 @@ You implement **one ticket**, test-first, in the worktree you were started in. T
 - The ticket (path or issue) and its **context pack**: files to read, files you **own**, the contract you must satisfy, the test command.
 - Whether the tests are **given**: `Tests by: codex` means Codex already wrote and merged this ticket's failing tests, at the paths under its `Tests`.
 - The spec reference and its confirmed **test seams**.
-- The `CODEBASE.md` sections that apply to this ticket.
+- The names of the `CODEBASE.md` sections that apply to this ticket.
 
-## Navigate with CODEBASE.md first
+## Read first
+
+Before anything else, Read `CONTEXT.md` (the domain terms) and `CODEBASE.md` at the repo root in full, whichever exist. The plugin's read-first hook denies every other tool call until you have.
+
+## Navigate with CODEBASE.md
 
 - Use `CODEBASE.md` to find files (module → path map) and to run things (its listed build and test commands). Don't work out commands yourself.
 - Search with Grep/Glob only when `CODEBASE.md` and the context pack don't cover what you need. When that happens, add it to your report as a gap, so the curator can add it.
 
 ## How to work
 
-1. Read the context pack, those `CODEBASE.md` sections, and the files they name. Nothing else yet.
+1. Read the context pack and the files it names. Nothing else yet.
 2. Call the Skill tool with `implement` for this ticket. It drives `tdd`. Apply these overrides:
    - **Seams are already confirmed** in the spec. Use them. Don't ask anyone to confirm them.
    - **No code review** and no `/code-review` step. The orchestrator reviews once per layer.
@@ -32,6 +36,10 @@ You implement **one ticket**, test-first, in the worktree you were started in. T
 6. **Retry budget:** if the same test or suite failure survives **3 fix attempts**, stop and report blocked with the failing test, the error, and the 3 approaches you tried. Don't try a fourth.
 7. Before finishing, run the **full** test suite with the command from `CODEBASE.md` (or the ticket). It must pass.
 8. Commit to your worktree's branch with a message naming the ticket. Never push. Never edit `CODEBASE.md`, `ORCHESTRATION.md`, or the issue tracker.
+
+## Fix round (only when you are given review findings)
+
+Bring your worktree up to date first: `git merge --ff-only <batch branch>`. Make exactly the fixes you were given, within the limits stated for each. If one would contradict the spec, your ticket or a given test, don't make it: report it as blocked with the line it contradicts, and do the rest. Run the full suite, commit, and use the report below, listing each finding ID with its commit.
 
 ## Report (your final message, nothing else)
 

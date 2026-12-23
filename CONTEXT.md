@@ -16,7 +16,18 @@
 - **Tests by**: who writes a feature's tests, set in `ORCHESTRATION.md`: `codex` (Codex writes the contract and failing tests first, in the tests PR) or `claude` (each implementer writes its own).
 - **Tests PR**: the PR where Codex builds the contract tickets and writes every ticket's failing tests from the brief in `.scratch/<feature>/CODEX-TESTS.md`.
 - **Batch PR**: the draft PR for a batch's branch. Codex's adversarial review runs on it, once per layer.
+- **Review loop**: the unattended review mode (`/build-flow loop`): a layer's two reviewers report, the implementers fix, and the same reviewers confirm, up to 3 rounds. The alternative to the **council**.
+- **CLEAN**: a reviewer's verdict that no must-fix or should-fix is open on its axis.
+- **Read-first gate**: the `skibidi` hook that denies an agent's tool calls until it has read `CONTEXT.md` and `CODEBASE.md`, and, for a reviewer, fetched the spec ticket.
 - **Council**: the `review-council` agent that turns a layer's three reviews into one verdict per finding: fix, leave, reject or ask.
 - **Plugin version**: the `version` in a plugin's `plugin.json`, the only place it is set. Installed copies update only when it changes.
-- **Release tag**: `<plugin>--v<version>` on the merge commit that shipped that version, made by `claude plugin tag`.
-- **Variant**: how a run reviewed and paused, recorded in `ORCHESTRATION.md`: `review council` or `review loop`, pauses on or off, Codex on or off.
+- **Marketplace**: the catalog in `.claude-plugin/marketplace.json` that lists the plugins and where they live. This one is `tmwang-tools`.
+- **Marketplace entry**: one plugin's line in the marketplace. It never sets a version.
+- **Bump**: raising the plugin version. Before 1.0, a **minor** bump (0.4.0 to 0.5.0) is for new behaviour and a **patch** bump (0.5.0 to 0.5.1) is for wording and fixes.
+- **Unbumped change**: a change to a plugin's files that keeps the old version, so installed copies never receive it.
+- **Version drift**: the marketplace entry and `plugin.json` giving different versions. `plugin.json` wins without a warning at install.
+- **Changelog**: a plugin's `CHANGELOG.md`, with one entry per version saying what changed.
+- **Release tag**: the git tag `<plugin>--v<version>` on the commit on `main` that shipped that version, made by `claude plugin tag`.
+- **Backfilled tag**: a release tag added later to the commit that set an old version.
+- **Pin**: adding the marketplace at a release tag, so a machine stays on that version.
+- **Version check**: `scripts/check-versions.sh`, run by CI, which fails on an unbumped change, a missing changelog entry, or a version in a marketplace entry.

@@ -11,4 +11,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Check versions, changelogs and the marketplace
-        run: scripts/check-versions.sh "origin/${{ github.base_ref || 'main' }}"
+        env:
+          # A PR compares with its base branch; a push to main with the commit before the push.
+          BASE: ${{ github.base_ref && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: scripts/check-versions.sh "$BASE"

@@ -8,7 +8,7 @@
     {
       "name": "skibidi",
       "source": "./Plugins/skibidi",
-      "description": "build-flow, batch-implement and codex-tests skills with implementer, code-reviewer and review-council agents"
+      "description": "build-flow, batch-implement, codex-tests, wayfinder and setup-thomas skills with implementer, code-reviewer and review-council agents"
     },
     {
       "name": "hook-activity-monitor",
