@@ -31,7 +31,7 @@ Each plugin's version lives in one place: its `.claude-plugin/plugin.json`. The 
 
 Installed copies update only when that version changes: `/plugin marketplace update tmwang-tools` skips a commit that keeps the same version. So:
 
-1. **Any change under a plugin's folder bumps its version** in the same PR. Before 1.0: minor (`0.4.0` → `0.5.0`) for a new stage, skill, agent, template field or changed behaviour; patch (`0.5.0` → `0.5.1`) for wording and fixes.
+1. **Any change under a plugin's folder bumps its version** in the same PR, except an edit to its `CHANGELOG.md` alone. Before 1.0: minor (`0.4.0` → `0.5.0`) for a new stage, skill, agent, template field or changed behaviour; patch (`0.5.0` → `0.5.1`) for wording and fixes.
 2. **Add a `## <version>` entry** to that plugin's `CHANGELOG.md` (`Plugins/skibidi/`, `Mods/hook-activity-monitor/`).
 3. **Tag after the merge**, from `main`: `claude plugin tag Plugins/skibidi --push` creates `skibidi--v<version>` (and checks `plugin.json` against the marketplace).
 

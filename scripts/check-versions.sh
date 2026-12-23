@@ -3,7 +3,7 @@
 # Usage: scripts/check-versions.sh [base-ref]   (default base: origin/main; CI passes the pre-push commit on main)
 # Fails when:
 #   - a marketplace entry sets "version" (plugin.json is the only source),
-#   - a plugin's files changed since base-ref but its version did not,
+#   - a plugin's files (other than CHANGELOG.md) changed since base-ref but its version did not,
 #   - a plugin's CHANGELOG.md has no "## <version>" heading.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -32,7 +32,7 @@ while IFS=$'\t' read -r name src; do
     err "$name: $dir/CHANGELOG.md missing"
   fi
 
-  if [ -n "$base_sha" ] && ! git diff --quiet "$base_sha" HEAD -- "$dir"; then
+  if [ -n "$base_sha" ] && ! git diff --quiet "$base_sha" HEAD -- "$dir" ":(exclude)$dir/CHANGELOG.md"; then
     old=$(git show "$base_sha:$manifest" 2>/dev/null | jq -r '.version // empty' || true)
     if [ -n "$old" ] && [ "$old" = "$version" ]; then
       err "$name: files under $dir changed since $base but version is still $version; bump it in $manifest"
