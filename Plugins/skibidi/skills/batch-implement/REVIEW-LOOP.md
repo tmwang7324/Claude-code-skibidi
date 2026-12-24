@@ -10,7 +10,7 @@ Replaces Stage B3 when `ORCHESTRATION.md` says `Review: loop`. Two reviewers, no
 
 **1. Review.** Start two `code-reviewer` sub-agents in parallel, `axis: Standards` and `axis: Spec`, with the prompt Stage B3 describes.
 
-**2. Check the branch.** After any sub-agent reports, run `git status -sb`: the batch branch must be checked out, with nothing changed that you didn't merge. A reviewer once left HEAD detached, and two commits nearly got lost.
+**2. Check the branch.** Run the **Git checks** from `SKILL.md`, here and after every later report, commit and push.
 
 **3. Decide.** For each finding, in this order:
 - **Is it true at `HEAD`?** Open the location. If not: `reject`.
@@ -57,4 +57,4 @@ Result: both axes CLEAN after round <n>.
 
 ## At the end
 
-The hand-back leads with what the user has not seen: the **Waiting on the user** list, then every `leave` on a must-fix or should-fix, then the rounds each layer took. After any push, confirm with `git status -sb` that the branch isn't ahead of its remote before saying it is pushed.
+The hand-back leads with what the user has not seen: the **Waiting on the user** list, then every `leave` on a must-fix or should-fix, then the rounds each layer took.

@@ -11,6 +11,9 @@ A gated agent may only Read CONTEXT.md and CODEBASE.md (those that exist at the 
 both. `skibidi:code-reviewer` must also fetch the spec ticket named on the `Spec:` line of its prompt; starting
 a reviewer without that line is denied.
 
+`skibidi:code-reviewer` and `skibidi:review-council` are also denied git commands that move HEAD or change the
+checkout (docs/adr/0010).
+
 State is a set of empty flag files per session, so parallel agents never overwrite each other. Any error in
 here lets the tool call through: a broken gate must not stop a session. Standard library only.
 """
@@ -29,11 +32,21 @@ DOCS = ("CONTEXT.md", "CODEBASE.md")
 FLOWS = {"build-flow", "batch-implement", "codex-tests", "wayfinder", "grill-with-docs"}
 GATES_MAIN = {"wayfinder", "grill-with-docs"}
 REVIEWER = "skibidi:code-reviewer"
+READ_ONLY = {REVIEWER, "skibidi:review-council"}  # they share the orchestrator's checkout (docs/adr/0010)
 NO_READ_TOOL = {"web-fetch", "statusline-setup"}  # can't read the docs, or have no use for them
 MAX_DENIALS = 5   # other plugins' agents may lack Read; after this many denials let them work
 MAX_FETCHES = 3   # a ticket that can't be fetched must not lock the reviewer out
 SPEC_LINE = re.compile(r"^[\s>*-]*\**Spec:?\**:?\s*(\S.*)$", re.I | re.M)
 FETCH = re.compile(r"\b(gh|glab)\s+(issue\s+view|api)\b")
+
+ARG = r"""(?:"[^"]*"|'[^']*'|[^\s"';&|]+)"""
+# A git command that moves HEAD or changes the checkout, where a command can start: so not `grep "git checkout"`,
+# and not `git merge-base`. It stops accidents, not a determined script.
+MOVES_CHECKOUT = re.compile(
+    rf"""(?:^|[;&|(`{{\n!]|\b(?:then|do|else|xargs|env|command|time|sudo)\s|\s-l?c\s+["'])\s*(?:\w+={ARG}\s+)*
+        (?:\S*/)?(?:git(?:\s+-[Cc]\s+{ARG}|\s+--?[\w-]+(?:={ARG})?)*\s+
+        (checkout|switch|reset|restore|stash|merge|rebase|pull|commit|cherry-pick|revert|am|clean|bisect)
+        |gh\s+pr\s+(checkout))(?![\w-])""", re.X)
 
 
 def digest(text):
@@ -173,6 +186,12 @@ def check_reviewer_prompt(event, state):
 
 def pre_tool(event, state):
     tool, name = event.get("tool_input") or {}, event.get("tool_name")
+    if name == "Bash" and event.get("agent_type") in READ_ONLY:
+        moved = MOVES_CHECKOUT.search(str(tool.get("command") or ""))
+        if moved:
+            return deny(event, f"Reviewers are read-only: `{moved.group(1) or moved.group(2)}` would change the checkout the "
+                               "orchestrator is working in. To see another commit, use `git diff <a>..<b>`, `git show "
+                               "<commit>` or `git show <commit>:<path>`.")
     if name in ("Agent", "Task") and tool.get("subagent_type") == REVIEWER:
         reason = check_reviewer_prompt(event, state)
         if reason:

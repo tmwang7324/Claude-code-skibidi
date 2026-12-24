@@ -154,6 +154,27 @@ class Gate(unittest.TestCase):
             self.pre("Bash", REVIEWER, input={"command": "gh issue view 37"})
         self.assertFalse(self.denied("Bash", REVIEWER, input={"command": "git diff"}))
 
+    # reviewers leave the checkout alone
+    def test_reviewers_cannot_move_the_checkout(self):
+        for agent in (REVIEWER, "skibidi:review-council"):
+            self.read_docs(agent, agent_id=agent)
+            for cmd in ("git checkout HEAD", "git switch main", "git reset --hard", "cd x && git checkout abc",
+                        "git -C 'a b' checkout abc", "git --no-pager -c a.b=c checkout abc", "git diff; git stash",
+                        "A=1 /usr/bin/git reset", "bash -c 'git checkout abc'", "x=$(git checkout abc)",
+                        "git log\ngit checkout abc", "if true; then git checkout abc; fi", "gh pr checkout 3"):
+                with self.subTest(agent=agent, cmd=cmd):
+                    self.assertTrue(self.denied("Bash", agent, agent_id=agent, input={"command": cmd}))
+            for cmd in ("git diff a...HEAD", "git show abc:src/checkout.py", "git log --grep reset", "git merge-base a b",
+                        "grep -rn 'git checkout' docs", "git diff a -- checkout", "git -C x log checkout",
+                        "git status -sb", "python3 -m unittest"):
+                with self.subTest(agent=agent, cmd=cmd):
+                    self.assertFalse(self.denied("Bash", agent, agent_id=agent, input={"command": cmd}))
+
+    def test_implementers_and_the_main_session_can_still_use_git(self):
+        self.read_docs(IMPLEMENTER)
+        self.assertFalse(self.denied("Bash", IMPLEMENTER, input={"command": "git merge --ff-only batch/x"}))
+        self.assertFalse(self.denied("Bash", input={"command": "git checkout main"}))
+
     def test_sub_agents_are_told_up_front(self):
         self.assertIn("Spec:", self.send("SubagentStart", REVIEWER)["additionalContext"])
         self.assertEqual(self.send("SubagentStart", "Explore"), {})

@@ -24,7 +24,7 @@ Before anything else, on every axis: Read `CONTEXT.md` (the domain terms) and `C
 
 - Use `CODEBASE.md` to find code and to run the test command it lists. Don't work out commands yourself.
 - Search with Grep/Glob only when it doesn't cover what you need, and list that under gaps.
-- Bash is for fetching the spec ticket, `git diff <fixed-point>...HEAD`, `git log`, `git show`, and the listed test command. Nothing else.
+- Bash is for fetching the spec ticket, `git diff <fixed-point>...HEAD`, `git log`, `git show`, and the listed test command. Nothing else. You share the orchestrator's checkout, so the plugin's hook denies `git checkout`, `switch`, `reset` and anything else that changes it; read another commit with `git show <commit>:<path>`.
 
 ## How to review
 

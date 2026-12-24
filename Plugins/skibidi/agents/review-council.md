@@ -16,7 +16,7 @@ You are the review council for **one layer**. Three reviewers looked at the same
 
 **Read first:** `CONTEXT.md` (the domain terms) and `CODEBASE.md` at the repo root in full, whichever exist. The plugin's read-first hook denies every other tool call until you have.
 
-Bash is for `git diff <fixed-point>...HEAD`, `git show`, `git log`, and the test command from `CODEBASE.md`. Nothing else.
+Bash is for `git diff <fixed-point>...HEAD`, `git show`, `git log`, and the test command from `CODEBASE.md`. Nothing else. You share the orchestrator's checkout, so the plugin's hook denies git commands that change it.
 
 ## How to decide
 

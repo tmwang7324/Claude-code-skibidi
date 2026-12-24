@@ -45,6 +45,13 @@ Redact secrets, names and personal text that a report quotes. Don't commit the f
 
 With `Pauses: off`, skip every **Pause** and every "ask the user" in this file: decide, log the choice with its reason, and go on. The stops listed in `REVIEW-LOOP.md` still apply. Skip the batch PR too unless the user asked for one.
 
+## Git checks
+
+Both review modes. Reviewers work in your checkout, and one once left HEAD detached: two commits landed on no branch, the push sent nothing, and the user was told it was pushed.
+
+- **After every sub-agent report, and before every commit or merge of yours:** run `git status -sb`. The first line must name the batch branch, and nothing you didn't change may be modified. If it says `HEAD (no branch)`, don't commit: `git switch <batch branch>`. If you had already committed there, first `git branch rescue`, then switch and `git merge --ff-only rescue`. Log it under **Other issues found in the run**.
+- **After every push:** read the push's full output (no `-q`, no `| tail`), then run `git status -sb`. Say it is pushed only when the first line shows `<batch branch>...origin/<batch branch>` with no `[ahead n]`.
+
 ## Stage B1: start
 
 1. Read `CODEBASE.md` and the spec. If `CODEBASE.md` is missing, stop and suggest `/build-flow` (its Stage 0 seeds it), or seed it now from one quick scan if the user prefers.
@@ -71,7 +78,7 @@ For every ticket in the layer, start one **`implementer` sub-agent** (Agent tool
 
 **A chain of tickets** (each one blocked by the one before, often sharing files) gains nothing from parallel agents. With `Review: loop`, group up to 4 of them into one layer with one implementer that works them in order, one commit per ticket.
 
-When they report:
+When they report, run the **Git checks**, then:
 - **Done:** merge each worktree's branch into the batch's branch **in ticket order**. Because the tickets own separate files, the merges are clean. If one isn't, stop and show the user.
 - **Blocked on a shared file:** make the change once yourself, or start one implementer for a small contract-fix ticket. Then restart the blocked ticket.
 - **Blocked on a given test** (`Tests by: codex`): don't change the test. Show the user the report; the test goes back to Codex (a `## Round <n> fixes` entry in `CODEX-TESTS.md` naming the test and the spec point, then a `codex:tests` label on the tests PR) or the user changes the spec.
@@ -99,7 +106,7 @@ Three reviewers look at the layer independently, then a council settles what to 
 
 **2. Council.** Start one **`review-council` sub-agent** (subagent type `skibidi:review-council`) with: the repo path, the fixed point and `HEAD`, the spec reference, this layer's tickets with their `Owns` and `Tests`, the standards file, and the three reports verbatim. It returns one table with a verdict per finding (`fix`, `leave`, `reject`, `ask`).
 
-Then write or update the **Review report** file with the three reports and the council's table, and act on the verdicts:
+Run the **Git checks** once the reviewers and the council have reported. Then write or update the **Review report** file with the three reports and the council's table, and act on the verdicts:
 - **`fix`, when the finding came from Spec, or two or more reviewers agree on it:** fix it automatically. Start one `implementer` sub-agent with those council entries (location, decision). It may only change files that this layer's tickets own, never a `Tests` path, and the full test suite must pass afterwards. A fix that needs another file, or breaks the suite, goes to the user.
 - **`fix` from a single reviewer (Standards or Codex), `leave`, and `ask`: pause.** Show the user the council's table, then the three reports unchanged, without merging or reranking. For each, the user chooses **fix** or **leave** with a one-line reason, and may tag a "leave" as **`rule`**. Start one `implementer` sub-agent to make the chosen fixes, then run the full suite.
 - **`reject`:** record it with the council's reason. If the user disagrees, treat it as a `fix`.
@@ -121,7 +128,7 @@ Mark the layer's tickets done on the tracker, and update `ORCHESTRATION.md`.
 
 Repeat B2 to B4 for each layer. When every layer is done:
 - Set `Status: done` in `ORCHESTRATION.md`.
-- Bring the review report file up to date, mark the batch PR ready for review, and give the user its link. Don't merge it unless the user says so.
+- Bring the review report file up to date, mark the batch PR ready for review, and give the user its link once the last push passes the **Git checks**. Don't merge it unless the user says so.
 - Tell the user, in a few lines, what was built, the tickets closed, the review choices made, and the report's path.
 - **Called from `/build-flow run`:** return there. It runs Stage 6, the explainer, with the batch's start SHA, every review report and the review log.
 - **Called directly:** offer to run `explain-code` once on the range from the start SHA to `HEAD`, in one background agent as `build-flow`'s Stage 6 describes: a local HTML file (never an artifact), with the spec, the tickets, the batch PR, every review report, council table and the review log in its prompt.
