@@ -18,7 +18,7 @@ One of:
 Before exploring the code, read what the build already wrote down, so you start from a map instead of a search:
 - `CODEBASE.md` at the repo root, if there is one: the module → path map, entry points and seams.
 - The spec and the tickets the change implements, when the caller names them.
-- The merged PRs in the range: find them with `gh pr list --state merged --search <sha>` (or `gh pr view`) for the commits in the range, and read each body and its review comments. A layer's tickets may share one PR, and a ticket committed straight to a branch has none; its commit messages stand in.
+- The merged PRs in the range: find them with `gh pr list --state merged --search <sha>` (or `gh pr view`, or `gh api repos/<owner>/<repo>/commits/<sha>/pulls` where those are refused) for the commits in the range, and read each body and its review comments. A layer's tickets may share one PR, and a ticket committed straight to a branch has none; its commit messages stand in.
 
 Then read the diff and the code around it. These documents tell you where to look and why the code is the way it is; the code is the only source for what it does. Check everything the page says about behaviour against the source, and copy every excerpt from the real file. Earlier explainer pages are not a source: they go stale.
 
