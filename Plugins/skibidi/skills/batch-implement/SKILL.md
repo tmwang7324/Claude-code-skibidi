@@ -130,8 +130,8 @@ Repeat B2 to B4 for each layer. When every layer is done:
 - Set `Status: done` in `ORCHESTRATION.md`.
 - Bring the review report file up to date, mark the batch PR ready for review, and give the user its link once the last push passes the **Git checks**. Don't merge it unless the user says so.
 - Tell the user, in a few lines, what was built, the tickets closed, the review choices made, and the report's path.
-- **Called from `/build-flow run`:** return there. It runs Stage 6, the explainer, with the batch's start SHA, every review report and the review log.
-- **Called directly:** offer to run `explain-code` once on the range from the start SHA to `HEAD`, in one background agent as `build-flow`'s Stage 6 describes: a local HTML file (never an artifact), with the spec, the tickets, the batch PR, every review report, council table and the review log in its prompt.
+- **Called from `/build-flow run` or `loop`:** return there and go on in the same turn. It runs Stage 6, the explainer, with the batch's start SHA, every review report and the review log, then Stage 7, the retro.
+- **Called directly:** offer to run `explain-code` once on the range from the start SHA to `HEAD`, in one background agent as `build-flow`'s Stage 6 describes: a local HTML file (never an artifact), with the spec, the tickets, the batch PR, every review report, council table and the review log in its prompt. Offer a retro too, from `build-flow`'s `RETRO.md`.
 
 ## Template: `.scratch/<feature>/ORCHESTRATION.md`
 

@@ -1,6 +1,6 @@
 ---
 name: build-flow
-description: "Run the whole idea-to-explainer flow in order: setup check, grill, spikes, spec, tickets, then build. Small work: /build-flow implement <ticket> builds one ticket with TDD, an isolated code review and a commit. Large work: /build-flow run <feature> hands the build to the batch-implement skill (Sonnet sub-agents, layer by layer, a Claude + Codex review per layer reconciled by a council); with Tests by: codex, Codex writes the contract and failing tests first. Unattended: /build-flow loop <feature> builds the same tickets with no pauses, where reviewers' findings are fixed and re-checked until both reviewers are clean. One local explain-code HTML page at the end. Each stage calls the existing skill. Invoke as /build-flow to plan."
+description: "Run the whole idea-to-explainer flow in order: setup check, grill, spikes, spec, tickets, then build. Small work: /build-flow implement <ticket> builds one ticket with TDD, an isolated code review and a commit. Large work: /build-flow run <feature> hands the build to the batch-implement skill (Sonnet sub-agents, layer by layer, a Claude + Codex review per layer reconciled by a council); with Tests by: codex, Codex writes the contract and failing tests first. Unattended: /build-flow loop <feature> builds the same tickets with no pauses, where reviewers' findings are fixed and re-checked until both reviewers are clean. One local explain-code HTML page at the end; run and loop also write a retro on the workflow. Each stage calls the existing skill. Invoke as /build-flow to plan."
 argument-hint: "[implement <ticket> | run <feature> | loop <feature>]"
 disable-model-invocation: false
 ---
@@ -17,12 +17,12 @@ This skill is an **orchestrator**. Every stage calls an existing skill with the 
 
 - **`/build-flow`** (optionally followed by the idea): planning, stages 0 to 4, in one unbroken context window.
 - **`/build-flow implement <ticket>`**: building one ticket, stages 5 and 6, in a **fresh** context (run `/clear` first). Use it for a spec with **1–2 tickets**. The ticket is a `.scratch/<feature>/issues/NN-*.md` path or an issue reference on the configured tracker.
-- **`/build-flow run <feature>`**: building many tickets, in a **fresh** context on **Opus**. It calls the `batch-implement` skill (which first calls `codex-tests` when `Tests by: codex`), then Stage 6. Use it for a spec with **3 or more tickets**.
+- **`/build-flow run <feature>`**: building many tickets, in a **fresh** context on **Opus**. It calls the `batch-implement` skill (which first calls `codex-tests` when `Tests by: codex`), then Stages 6 and 7. Use it for a spec with **3 or more tickets**.
 - **`/build-flow loop <feature>`**: the same build as `run`, unattended. Two Claude reviewers per layer; their findings are fixed and the same reviewers re-check, until both are clean. No Codex, no council, no pauses. Use it when you will be away, or when waiting on the Codex watcher isn't worth it.
 
 Read which one was used from the arguments. If unsure, ask.
 
-At the start of each stage, tell the user in one line which stage this is (for example "Stage 3 of 6: spec") and which skill it calls.
+At the start of each stage, tell the user in one line which stage this is (for example "Stage 3: spec") and which skill it calls.
 
 ## Shared files
 
@@ -136,7 +136,7 @@ To build a spec with 3 or more tickets, use `/build-flow run <feature>` instead 
 
 ## Building many tickets: `/build-flow run <feature>`
 
-Call the Skill tool with "skibidi:batch-implement" for `<feature>`. With `Tests by: codex` it first runs `codex-tests` (Codex writes the contract and failing tests in a PR, Claude reviews it). Then it runs the orchestrated build layer by layer (Sonnet `implementer` sub-agents; per layer a `code-reviewer` pair plus Codex's adversarial review on the batch PR, reconciled by `review-council`; curating `CODEBASE.md`) and records every review report and review-log choice in `ORCHESTRATION.md`. When it reports that every layer is done, go to Stage 6.
+Call the Skill tool with "skibidi:batch-implement" for `<feature>`. With `Tests by: codex` it first runs `codex-tests` (Codex writes the contract and failing tests in a PR, Claude reviews it). Then it runs the orchestrated build layer by layer (Sonnet `implementer` sub-agents; per layer a `code-reviewer` pair plus Codex's adversarial review on the batch PR, reconciled by `review-council`; curating `CODEBASE.md`) and records every review report and review-log choice in `ORCHESTRATION.md`. When it reports that every layer is done, go to Stage 6, then Stage 7.
 
 ## Building unattended: `/build-flow loop <feature>`
 
@@ -144,7 +144,7 @@ Planning stays with the user: the spec and the tickets must already exist and be
 
 Set these lines in `ORCHESTRATION.md`, creating it from the template if it is missing: `Review: loop`, `Pauses: off`, `Tests by: claude`, `Codex review: off`. If a run is already in progress with other settings, ask before changing them.
 
-Then call the Skill tool with "skibidi:batch-implement" for `<feature>`. It follows `REVIEW-LOOP.md` in place of its Stage B3. When every layer is done, go to Stage 6.
+Then call the Skill tool with "skibidi:batch-implement" for `<feature>`. It follows `REVIEW-LOOP.md` in place of its Stage B3. When every layer is done, go to Stage 6, then Stage 7.
 
 ## Stage 6: explain (once, after everything is built)
 
@@ -158,7 +158,13 @@ If an `explain-code` skill is available, run it in **one background agent** (Age
 
 Pass the explainer every code review report from this build (Stage 5b, or every layer's three reviews and council table in `batch-implement`, plus the tests PR review) and the review log, so it can add a **Code review** section (see `explain-code`). Tell it which findings were fixed, which were left, and why. Reports often quote the text they flag, so the explainer must redact any personal text, names or secrets that a report quotes before putting it on the page.
 
-Then end: name the next frontier ticket and its command, or say the feature's tickets are all done.
+In `implement` mode, then end: name the next frontier ticket and its command, or say the feature's tickets are all done. In `run` and `loop`, go straight on to Stage 7 while the explainer is being written, or if it was skipped.
+
+## Stage 7: retro (`run` and `loop` only)
+
+Read [RETRO.md](RETRO.md) now and follow it. It writes one dated file on what to change in the workflow, and changes nothing else. Don't ask whether to run it. If a build stops early and the user decides not to resume it, run this stage then: a failed build has the most to teach.
+
+Then end: the hand-back from `batch-implement` first, then the explainer's path, then the retro's Top 3, and say the feature's tickets are all done or name the ones that aren't.
 
 ## Off the main path
 

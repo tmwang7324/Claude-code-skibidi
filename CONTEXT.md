@@ -18,5 +18,6 @@
 - **Batch PR**: the draft PR for a batch's branch. Codex's adversarial review runs on it, once per layer.
 - **Review loop**: the unattended review mode (`/build-flow loop`): a layer's two reviewers report, the implementers fix, and the same reviewers confirm, up to 3 rounds. The alternative to the **council**.
 - **CLEAN**: a reviewer's verdict that no must-fix or should-fix is open on its axis.
+- **Retro**: the file `run` and `loop` end with: what to change in the workflow or the repo's setup, with evidence. It proposes and never edits. The **review report** is about the code instead.
 - **Read-first gate**: the `skibidi` hook that denies an agent's tool calls until it has read `CONTEXT.md` and `CODEBASE.md`, and, for a reviewer, fetched the spec ticket.
 - **Council**: the `review-council` agent that turns a layer's three reviews into one verdict per finding: fix, leave, reject or ask.
