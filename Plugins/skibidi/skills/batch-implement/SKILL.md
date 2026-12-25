@@ -97,7 +97,7 @@ Three reviewers look at the layer independently, then a council settles what to 
   - the repo path, the layer's fixed point SHA, and this layer's tickets
   - a line `Spec: <issue URL, #number or spec path>`, on **both** axes: the ticket that holds the spec's decisions. The read-first hook denies a reviewer started without it, and makes the reviewer fetch that ticket before it reviews
   - the names of the `CODEBASE.md` sections for the touched modules, and for Standards the standards file
-  - the instruction: "Call the Skill tool with `code-review` and run only the `<axis>` axis against this fixed point and this spec. Report as your agent definition says. Do not edit any files."
+  - the instruction: "Call the Skill tool with `skibidi:code-review` and run only the `<axis>` axis against this fixed point and this spec. Report as your agent definition says. Do not edit any files."
 - **Codex adversarial review** (unless `Codex review: off`): push the batch branch, then post one comment on the batch PR, then add the label **`codex:review`** to it:
   ```
   /codex-review focusing on layer <n> (<fixed point>..<HEAD short SHA>): <the layer's riskiest area in one line, e.g. state restore after relaunch>

@@ -25,3 +25,7 @@ Use TDD when requested, or when a small behavioral test can meaningfully answer 
 Record the question, setup and exact run steps, observed results, verdict, limitations, and links to relevant artifacts in the associated issue or other agreed durable location. Distinguish evidence from an unverified assumption. Link the prototype branch and, when available, its commit or artifact from the issue. Preserve the experiment in a retrievable form; follow the user's instructions on committing or pushing.
 
 A planning spike informs a later spec or implementation ticket; it does not automatically promote prototype code into production. Carry validated decisions forward, and implement production behavior separately with suitable tests. If the question requires the user's judgment, present the result and wait for their decision; factual checks can be reported without inventing a human preference.
+
+---
+
+By [Matt Pocock](https://github.com/mattpocock/skills), MIT license (see `LICENSE-mattpocock`). This copy's wording differs from the current original. References to other skills use this plugin's names.

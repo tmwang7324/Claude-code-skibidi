@@ -11,7 +11,7 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings.
 
-The issue tracker should have been provided to you. If `docs/agents/issue-tracker.md` is missing, tell the user to run `/setup-matt-pocock-skills`.
+The issue tracker should have been provided to you. If `docs/agents/issue-tracker.md` is missing, tell the user to run `/skibidi:setup-thomas`.
 
 ## Process
 
@@ -108,3 +108,7 @@ A change can pass one axis and fail the other:
 - Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
 
 Reporting them separately stops one axis from masking the other.
+
+---
+
+By [Matt Pocock](https://github.com/mattpocock/skills), MIT license (see `LICENSE-mattpocock`). Changed here: it reads `CODEBASE.md` and `CONTEXT.md`, reports line numbers, adds a test trace to the Spec axis, and lets the spec win over a standard. References to other skills use this plugin's names.

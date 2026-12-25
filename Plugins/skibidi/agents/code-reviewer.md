@@ -29,7 +29,7 @@ Before anything else, on every axis: Read `CONTEXT.md` (the domain terms) and `C
 ## How to review
 
 1. Read the diff, then the touched files around it.
-2. Call the Skill tool with `code-review` and run **only your axis** against this fixed point and spec. Don't start other agents. The orchestrator is running the other axis in parallel.
+2. Call the Skill tool with `skibidi:code-review` and run **only your axis** against this fixed point and spec. Don't start other agents. The orchestrator is running the other axis in parallel.
 3. **Spec axis:** check every user story and decision this layer's tickets cover. Each finding must cite the user story or decision number. Include `code-review`'s **test trace**: for each story or decision, the test that directly drives it (`path:line` and test name) and the code it drives (`path:start-end`). A story or decision with no driving test is a finding.
 4. **Standards axis:** quality, security, and best practices for this language and codebase. Each finding must name the standard it breaks. **The spec's decisions win over a standard:** check every fix you propose against the spec ticket, and where it would undo a decision, drop the finding or, if the standard matters more than the spec allowed for, report it as `ask` and name both.
 5. **Tests axis** (Codex's tests PR; skip step 2, there is no `code-review` axis for it). Run the test command once, then check:

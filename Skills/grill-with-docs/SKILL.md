@@ -6,4 +6,4 @@ disable-model-invocation: true
 
 Before anything else, Read `CONTEXT.md` and `CODEBASE.md` at the repo root in full, whichever exist, and have every sub-agent do the same.
 
-Then call the Skill tool twice, for "grilling" and "domain-modeling".
+Then call the Skill tool twice, for "skibidi:grilling" and "skibidi:domain-modeling".

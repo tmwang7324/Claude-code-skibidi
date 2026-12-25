@@ -7,7 +7,7 @@ disable-model-invocation: false
 
 # Build Flow
 
-**Names:** this skill ships in the `skibidi` plugin, so the commands are `/skibidi:build-flow` and `/skibidi:batch-implement`, and the agents are `skibidi:implementer`, `skibidi:code-reviewer` and `skibidi:review-council`, and the Codex handoff is `skibidi:codex-tests`. This file writes them short (`/build-flow`, `implementer`).
+**Names:** this skill ships in the `skibidi` plugin, so the commands are `/skibidi:build-flow` and `/skibidi:batch-implement`, and the agents are `skibidi:implementer`, `skibidi:code-reviewer` and `skibidi:review-council`, and the Codex handoff is `skibidi:codex-tests`. This file writes them short (`/build-flow`, `implementer`, `tdd`). When you call a skill, use its full `skibidi:` name: a bare `code-review` can start Claude Code's own review skill instead.
 
 One command for the main flow in `ask-matt`: idea, then spec, then tickets, then build each ticket test-first, review it, commit it, and explain it.
 
@@ -41,9 +41,7 @@ If all three exist, read `CODEBASE.md`, say so in one line and continue.
 
 ### Stage 1: grill
 
-Call the Skill tool twice, for "grilling" and "domain-modeling" (this is what `grill-with-docs` does). Ask one question at a time, as `grilling` says, until the frontier is empty and the user confirms a shared understanding. Use `CODEBASE.md` to ground questions about the existing code instead of re-exploring it.
-
-If the `grilling` skill isn't available, stop and tell the user: it can be restored from the mattpocock/skills clone with `git show HEAD:skills/productivity/grilling/SKILL.md` into `~/.claude/skills/grilling/SKILL.md`.
+Call the Skill tool twice, for "skibidi:grilling" and "skibidi:domain-modeling" (this is what `grill-with-docs` does). Ask one question at a time, as `grilling` says, until the frontier is empty and the user confirms a shared understanding. Use `CODEBASE.md` to ground questions about the existing code instead of re-exploring it.
 
 **Pause:** every question waits for the user's answer.
 
@@ -51,13 +49,13 @@ If the `grilling` skill isn't available, stop and tell the user: it can be resto
 
 List the questions from Stage 1 that can't be settled on paper and need runnable code (a state model, business logic, a UI you have to see). If there are none, say so and skip to Stage 3.
 
-For each one the user wants to spike, call the Skill tool with "prototype". Keep each spike throwaway, as that skill says, and bring its verdict back into this conversation.
+For each one the user wants to spike, call the Skill tool with "skibidi:prototype". Keep each spike throwaway, as that skill says, and bring its verdict back into this conversation.
 
 **Pause:** ask which questions to spike, and let the user react to each prototype before moving on.
 
 ### Stage 3: spec
 
-Call the Skill tool with "to-spec".
+Call the Skill tool with "skibidi:to-spec".
 
 **Override:** build the spec from the grill results and `CODEBASE.md`, and add a short **Codebase** section: the exact paths and modules this work touches, and the commands to build, test and run it. Write the test seams the user confirms into the spec. They are confirmed **once, here**, and later stages use them without asking again.
 
@@ -65,7 +63,7 @@ Call the Skill tool with "to-spec".
 
 ### Stage 4: tickets
 
-Call the Skill tool with "to-tickets".
+Call the Skill tool with "skibidi:to-tickets".
 
 **Override, slicing:**
 - A ticket is **one unit built end to end**: everything that changes the same function or file set goes into one ticket. For example, a resolver and all its result kinds are one ticket, not one ticket per kind.
@@ -98,9 +96,9 @@ Don't start implementing in this context.
 
 Before writing code, note the fixed point for the review: `git rev-parse HEAD`. Read `CODEBASE.md` and the ticket's context pack first.
 
-Call the Skill tool with "implement", with the ticket as the work to build. It drives `tdd`. If the spec already records the seams (Stage 3), use them instead of asking again.
+Call the Skill tool with "skibidi:implement", with the ticket as the work to build. It drives `tdd`. If the spec already records the seams (Stage 3), use them instead of asking again.
 
-**Override:** stop before `implement`'s own "use /code-review" step and its commit. Stage 5b replaces that step, and Stage 5c does the commit.
+**Override:** stop before `implement`'s own review step and its commit. Stage 5b replaces that step, and Stage 5c does the commit.
 
 **Pause:** confirm seams with the user (from `tdd`), only if the spec doesn't record them.
 
@@ -114,7 +112,7 @@ Start **two `code-reviewer` sub-agents in parallel** (Agent tool, subagent type 
 - the repo path, the fixed point SHA from 5a, and the ticket being reviewed,
 - a line `Spec: <issue URL, #number or spec path>` on both axes: the spec the ticket came from, or the ticket itself if it has no parent spec. The plugin's read-first hook denies a reviewer started without it,
 - the names of the `CODEBASE.md` sections for the touched modules (the reviewer reads the file itself), and for Standards the standards file,
-- the instruction: "Call the Skill tool with `code-review` and run only the `<axis>` axis against this fixed point and this spec. Report as your agent definition says. Do not edit any files."
+- the instruction: "Call the Skill tool with `skibidi:code-review` and run only the `<axis>` axis against this fixed point and this spec. Report as your agent definition says. Do not edit any files."
 
 If the `code-reviewer` agent isn't installed, start one general-purpose sub-agent with the same inputs that runs the Standards axis and then the Spec axis, keeping two separate reports as `code-review` describes.
 

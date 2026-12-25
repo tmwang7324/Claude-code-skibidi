@@ -26,7 +26,7 @@ Before anything else, Read `CONTEXT.md` (the domain terms) and `CODEBASE.md` at 
 ## How to work
 
 1. Read the context pack and the files it names. Nothing else yet.
-2. Call the Skill tool with `implement` for this ticket. It drives `tdd`. Apply these overrides:
+2. Call the Skill tool with `skibidi:implement` for this ticket. It drives `tdd`. Apply these overrides:
    - **Seams are already confirmed** in the spec. Use them. Don't ask anyone to confirm them.
    - **No code review** and no `/code-review` step. The orchestrator reviews once per layer.
 3. Write each test before its code, one case at a time: red, then green.

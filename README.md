@@ -19,7 +19,9 @@ In Claude Code:
 
 To pull later changes: `/plugin marketplace update tmwang-tools`.
 
-**Also needed:** `skibidi` calls Matt Pocock's skills (`grilling`, `domain-modeling`, `to-spec`, `to-tickets`, `implement`, `tdd`, `code-review`, `prototype`, `research`). Those aren't part of the plugin; copies are in `Skills/` (see `Skills/README.md`).
+**Credits:** these skills in the plugin are by [Matt Pocock](https://github.com/mattpocock/skills), MIT license, and each folder carries his license: `grilling`, `domain-modeling`, `to-spec`, `to-tickets`, `implement`, `tdd`, `code-review`, `codebase-design`, `prototype`, `research` and `wayfinder`. `setup-thomas` and the retro stage are adapted from his. In all of them, calls to other skills use this plugin's names. `grilling` (one question at a time), `code-review` (test trace, `CODEBASE.md`, line numbers) and `wayfinder` (read-first step) were changed further. `explain-code` is adapted from Geoffrey Litt's [`explain-diff`](https://gist.github.com/geoffreylitt/a29df1b5f9865506e8952488eac3d524).
+
+Everything a build needs is in the plugin.
 
 **Codex (optional):** the tests-first handoff and the adversarial review use your local `codex` CLI (your ChatGPT plan), not the codex plugin, so Claude can run in a cloud session while Codex runs on your computer. Start `Plugins/skibidi/scripts/codex-watch.sh <owner>/<repo>` there (needs `gh`, `codex`, `git`, `jq`, logged in). Claude labels a PR `codex:tests` or `codex:review`, the script runs Codex (default models `gpt-6.1-sol` for tests, `gpt-6.1-terra` for review; override with `CODEX_TESTS_MODEL` / `CODEX_REVIEW_MODEL`) and reports on the PR. Without the script, set `Tests by: claude` and `Codex review: off` in `ORCHESTRATION.md`.
 
